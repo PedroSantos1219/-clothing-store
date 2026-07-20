@@ -3,6 +3,7 @@ import '~styles/base.css';
 import Header from '~components/Header.astro';
 import Footer from '~components/Footer.astro';
 import CookieBanner from '~components/CookieBanner.astro';
+import { brand } from '../config/brand';
 
 interface Props {
   title: string;
@@ -13,10 +14,8 @@ interface Props {
 }
 
 const { title, descricao, imagemOg, canonical, noindex } = Astro.props;
-const siteName = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
-const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? 'https://marca.pt';
-const urlActual = canonical ?? new URL(Astro.url.pathname, siteUrl).toString();
-const ogImage = imagemOg ?? `${siteUrl}/og/default.svg`;
+const urlActual = canonical ?? new URL(Astro.url.pathname, brand.siteUrl).toString();
+const ogImage = imagemOg ?? `${brand.siteUrl}/og/default.svg`;
 ---
 
 <!doctype html>
@@ -34,7 +33,7 @@ const ogImage = imagemOg ?? `${siteUrl}/og/default.svg`;
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={siteName} />
+    <meta property="og:site_name" content={brand.name} />
     <meta property="og:title" content={title} />
     {descricao && <meta property="og:description" content={descricao} />}
     <meta property="og:url" content={urlActual} />
