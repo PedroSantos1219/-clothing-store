@@ -9,7 +9,7 @@ export const Imagens: CollectionConfig = {
     imageSizes: [
       { name: 'thumb', width: 400, height: 533, position: 'centre' },
       { name: 'card', width: 800, height: 1066, position: 'centre' },
-      { name: 'ficha', width: 1600, height: 2133, position: 'centre' },
+      { name: 'ficha', width: 1200, height: 1600, position: 'centre' },
       { name: 'og', width: 1200, height: 630, position: 'centre' },
     ],
     focalPoint: true,
