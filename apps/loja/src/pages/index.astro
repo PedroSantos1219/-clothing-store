@@ -1,0 +1,64 @@
+---
+import Base from '~/layouts/Base.astro';
+
+const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+---
+
+<Base
+  title={`${nomeMarca} — Roupa desenhada em Portugal`}
+  descricao="Peças feitas para durar. Medidas honestas, tecidos declarados, entrega em toda a Europa."
+>
+  <section class="hero">
+    <div class="container hero__interior">
+      <h1 class="hero__titulo">
+        Roupa desenhada em Portugal.
+      </h1>
+      <p class="hero__lead">
+        Medidas honestas, tecidos declarados. Cada peça vem com a sua ficha técnica.
+      </p>
+      <a href="/loja" class="botao">Ver colecção</a>
+    </div>
+  </section>
+
+  <section class="destaque container" id="sobre">
+    <h2>Menos, melhor.</h2>
+    <p>
+      Uma colecção pequena de cada vez, produzida em atelier local. Cada peça é
+      fotografada tal como é entregue: sem retoques, sem promessas que o tecido
+      não cumpre.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--e-16);
+    border-bottom: 1px solid var(--cor-linha);
+  }
+
+  .hero__interior {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-6);
+    max-width: 42rem;
+  }
+
+  .hero__titulo {
+    font-size: var(--texto-3xl);
+  }
+
+  .hero__lead {
+    font-size: var(--texto-lg);
+    color: var(--cor-tinta-suave);
+    max-width: 32rem;
+  }
+
+  .destaque {
+    padding-block: var(--e-16);
+    max-width: 42rem;
+  }
+
+  .destaque h2 {
+    margin-bottom: var(--e-4);
+  }
+</style>

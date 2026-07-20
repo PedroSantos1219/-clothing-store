@@ -1,0 +1,117 @@
+---
+import Base from '~/layouts/Base.astro';
+import { listarProdutos } from '~lib/payload';
+
+const categoriaAcima = Astro.url.searchParams.get('categoria');
+const produtos = await listarProdutos({ categoria: categoriaAcima ?? undefined });
+---
+
+<Base
+  title="Loja — Todas as peças"
+  descricao="Colecção actual. Peças produzidas em atelier local."
+>
+  <section class="container listagem">
+    <header class="listagem__cabecalho">
+      <h1>Loja</h1>
+      <p class="listagem__contagem">
+        {produtos.length === 1 ? '1 peça' : `${produtos.length} peças`}
+      </p>
+    </header>
+
+    {produtos.length === 0 ? (
+      <p class="listagem__vazio">
+        Sem peças disponíveis nesta categoria.
+        <a href="/loja">Ver tudo</a>.
+      </p>
+    ) : (
+      <ul role="list" class="listagem__grelha">
+        {produtos.map((produto) => (
+          <li>
+            <a href={`/produtos/${produto.slug}`} class="cartao">
+              {produto.imagem_principal && (
+                <img
+                  src={produto.imagem_principal.url}
+                  alt={produto.imagem_principal.alt}
+                  width="600"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  style={`view-transition-name: produto-${produto.id};`}
+                />
+              )}
+              <div class="cartao__meta">
+                <h2 class="cartao__nome">{produto.nome}</h2>
+                <p class="cartao__preco">
+                  {new Intl.NumberFormat('pt-PT', {
+                    style: 'currency',
+                    currency: 'EUR',
+                  }).format(produto.preco_cent / 100)}
+                </p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<style>
+  .listagem {
+    padding-block: var(--e-8) var(--e-16);
+  }
+
+  .listagem__cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e-4);
+    margin-bottom: var(--e-8);
+  }
+
+  .listagem__contagem {
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+  }
+
+  .listagem__vazio {
+    padding: var(--e-8);
+    text-align: center;
+    color: var(--cor-tinta-suave);
+  }
+
+  .listagem__grelha {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: var(--e-6) var(--e-4);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .cartao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+  }
+
+  .cartao img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #f4f4f4;
+  }
+
+  .cartao__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e-2);
+    font-size: var(--texto-sm);
+  }
+
+  .cartao__nome {
+    font-family: var(--fonte-corpo);
+    font-size: var(--texto-sm);
+    font-weight: 400;
+  }
+</style>

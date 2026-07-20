@@ -1,0 +1,219 @@
+---
+import Base from '~/layouts/Base.astro';
+import { obterProdutoPorSlug } from '~lib/payload';
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect('/loja', 302);
+}
+
+const produto = await obterProdutoPorSlug(slug);
+
+if (!produto) {
+  return new Response('Peça não encontrada', { status: 404 });
+}
+
+const precoFormatado = new Intl.NumberFormat('pt-PT', {
+  style: 'currency',
+  currency: 'EUR',
+}).format(produto.preco_cent / 100);
+---
+
+<Base
+  title={`${produto.nome} — Ficha da peça`}
+  descricao={produto.descricao ?? undefined}
+  imagemOg={produto.imagens[0]?.url}
+>
+  <article class="ficha container">
+    <div class="ficha__imagens">
+      {produto.imagens.map((img, i) => (
+        <img
+          src={img.url}
+          alt={img.alt}
+          width="1200"
+          height="1600"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchpriority={i === 0 ? 'high' : 'auto'}
+          style={i === 0 ? `view-transition-name: produto-${produto.id};` : undefined}
+        />
+      ))}
+    </div>
+
+    <div class="ficha__lado">
+      <h1 class="ficha__nome">{produto.nome}</h1>
+      <p class="ficha__preco">{precoFormatado}</p>
+
+      {produto.descricao && (
+        <p class="ficha__descricao">{produto.descricao}</p>
+      )}
+
+      <form class="ficha__form" method="post" action="/api/carrinho">
+        <fieldset class="ficha__campo">
+          <legend>Tamanho</legend>
+          <div class="ficha__variantes" role="radiogroup">
+            {produto.variantes.map((v) => (
+              <label class="variante" data-esgotado={v.stock === 0}>
+                <input
+                  type="radio"
+                  name="variante_id"
+                  value={v.id}
+                  required
+                  disabled={v.stock === 0}
+                />
+                <span>{v.tamanho}</span>
+                {v.stock === 0 && <span class="variante__esgotado">Esgotado</span>}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <button type="submit" class="botao">Adicionar ao carrinho</button>
+      </form>
+
+      {produto.descricao_composicao && (
+        <details class="ficha__detalhe">
+          <summary>Composição e cuidados</summary>
+          <p>{produto.descricao_composicao}</p>
+        </details>
+      )}
+
+      {produto.descricao_medidas && (
+        <details class="ficha__detalhe">
+          <summary>Medidas reais (cm)</summary>
+          <p>{produto.descricao_medidas}</p>
+        </details>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .ficha {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-8);
+    padding-block: var(--e-8) var(--e-16);
+  }
+
+  .ficha__imagens {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+  }
+
+  .ficha__imagens img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #f4f4f4;
+  }
+
+  .ficha__lado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+  }
+
+  .ficha__nome {
+    font-size: var(--texto-2xl);
+  }
+
+  .ficha__preco {
+    font-size: var(--texto-lg);
+  }
+
+  .ficha__descricao {
+    color: var(--cor-tinta-suave);
+  }
+
+  .ficha__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+  }
+
+  .ficha__campo {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ficha__campo legend {
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    margin-bottom: var(--e-2);
+  }
+
+  .ficha__variantes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+
+  .variante {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 var(--e-3);
+    border: 1px solid var(--cor-linha);
+    cursor: pointer;
+    font-size: var(--texto-sm);
+  }
+
+  .variante:has(input:checked) {
+    background: var(--cor-tinta);
+    color: var(--cor-fundo);
+    border-color: var(--cor-tinta);
+  }
+
+  .variante[data-esgotado='true'] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .variante input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .variante__esgotado {
+    font-size: var(--texto-xs);
+    margin-left: var(--e-1);
+  }
+
+  .ficha__detalhe {
+    padding: var(--e-4) 0;
+    border-top: 1px solid var(--cor-linha);
+  }
+
+  .ficha__detalhe summary {
+    cursor: pointer;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .ficha__detalhe p {
+    margin-top: var(--e-3);
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+  }
+
+  @media (min-width: 900px) {
+    .ficha {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--e-12);
+    }
+
+    .ficha__lado {
+      position: sticky;
+      top: calc(var(--e-16) + var(--e-8));
+      align-self: start;
+    }
+  }
+</style>

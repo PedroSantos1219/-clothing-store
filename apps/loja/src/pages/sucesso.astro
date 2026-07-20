@@ -1,0 +1,25 @@
+---
+import Base from '~/layouts/Base.astro';
+---
+
+<Base title="Encomenda recebida" noindex>
+  <section class="container sucesso">
+    <h1>Obrigado.</h1>
+    <p>
+      Recebemos a encomenda. Vais receber um email de confirmação com a factura em anexo
+      em poucos minutos.
+    </p>
+    <a href="/loja" class="botao botao--secundario">Continuar a ver</a>
+  </section>
+</Base>
+
+<style>
+  .sucesso {
+    padding-block: var(--e-16);
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+    align-items: flex-start;
+  }
+</style>

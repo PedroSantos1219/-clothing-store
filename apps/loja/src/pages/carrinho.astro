@@ -1,0 +1,24 @@
+---
+import Base from '~/layouts/Base.astro';
+---
+
+<Base title="Carrinho" descricao="Rever a encomenda antes de finalizar." noindex>
+  <section class="container carrinho">
+    <h1>Carrinho</h1>
+    <div id="carrinho-conteudo">
+      <p class="carrinho__vazio">O carrinho está vazio.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carrinho {
+    padding-block: var(--e-8) var(--e-16);
+    min-height: 60vh;
+  }
+
+  .carrinho__vazio {
+    margin-top: var(--e-8);
+    color: var(--cor-tinta-suave);
+  }
+</style>
