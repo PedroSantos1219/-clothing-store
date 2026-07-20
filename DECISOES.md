@@ -17,25 +17,64 @@ Registo das decisões arquitecturais deste projecto e placeholders que o Pedro t
 | Hosting admin | Railway ou Fly.io | Suporta Payload + Postgres pool |
 | DNS | Cloudflare | Já usado para Pages, integração nativa |
 
-## Placeholders a preencher
+## Configuração de marca (`.env` + `brand.ts`)
 
-Antes de abrir ao público, substituir em todo o projecto:
+O storefront lê **toda** a informação de marca de uma fonte única:
+`apps/loja/src/config/brand.ts`. Esse ficheiro devolve valores das variáveis
+de ambiente `PUBLIC_*` com fallback para placeholders visíveis (ex. `<NIF>`).
+Assim o site nunca parte por falta de config, mas denuncia quando não está
+preenchido.
+
+Componentes, layouts e páginas legais fazem `import { brand } from '.../config/brand'`
+em vez de espalhar `import.meta.env.*` pelo código.
+
+Variáveis lidas (todas em `.env.example`):
+
+| Variável | O que preenche |
+|---|---|
+| `PUBLIC_SITE_NAME` | Nome comercial |
+| `PUBLIC_SITE_URL` | URL público completo (canonical, sitemap, JSON-LD) |
+| `PUBLIC_SITE_DOMAIN` | Domínio nu (cookies, CSP, robots.txt) |
+| `PUBLIC_EMAIL_ENCOMENDAS` | Email funcional para encomendas / devoluções |
+| `PUBLIC_EMAIL_PRIVACIDADE` | Email para pedidos RGPD |
+| `PUBLIC_LEGAL_DENOMINACAO` | Denominação social |
+| `PUBLIC_LEGAL_NIF` | NIF da empresa |
+| `PUBLIC_LEGAL_MORADA` | Morada fiscal completa |
+
+Ficheiros de Cloudflare Pages (`_headers`, `_redirects`, `robots.txt`)
+não podem ler `.env` em runtime — são gerados no `prebuild` a partir de
+templates em `apps/loja/public-templates/` pelo script
+`apps/loja/scripts/generate-public-files.mjs`.
+
+Assets de marca (favicon, apple-touch-icon, OG image) seguem o mesmo padrão:
+o script copia de `public/brand/<ficheiro>` se existir (git-ignored, marca
+real do cliente) ou cai para `public/brand-defaults/<ficheiro>` (git-tracked,
+neutro).
+
+## Como personalizar para um cliente
+
+1. `cp .env.example .env.local` e preencher todos os `PUBLIC_*` acima.
+2. Colocar assets reais em `apps/loja/public/brand/` (mesmos nomes que
+   `brand-defaults/`).
+3. `pnpm --filter loja dev` — o prebuild regenera tudo.
+
+Nada disto entra no repositório: `.env.local`, `public/brand/`, e os
+ficheiros finais gerados estão todos em `.gitignore`.
+
+## Placeholders que ainda ficam em texto literal
+
+Estes vivem em copy de páginas legais e são intencionais até haver decisão:
 
 | Placeholder | Onde vive | O que colocar |
 |---|---|---|
-| `<NOME_DA_MARCA>` | `.env`, `Base.astro`, `Header.astro`, `Footer.astro`, páginas legais | Nome comercial |
-| `<NIF>` | `Footer.astro`, `privacidade.astro`, `termos.astro` | NIF da empresa |
-| `<morada fiscal>` | mesmos | Morada fiscal completa |
-| `marca.pt` | `.env`, `astro.config.mjs`, `_headers`, `_redirects`, `robots.txt` | Domínio real |
-| `admin.marca.pt` | `payload.config.ts`, `CLAUDE.md` | Subdomínio admin |
-| `encomendas@marca.pt`, `privacidade@marca.pt` | páginas legais | Emails reais |
 | `<X>€ de portes` | `envios.astro` | Preço real de portes |
 | RAL do sector | `termos.astro` | Centro de Arbitragem competente (para moda: CNIACC ou equivalente) |
+| `<Definir: envio de retorno...>` | `devolucoes.astro` | Política de custo de devolução |
 
-Depois de preencheres:
+Depois de preencheres o `.env.local`:
 ```powershell
-# grep para confirmar que não sobra nenhum placeholder
-grep -rn "<NOME_DA_MARCA>\|<NIF>\|<morada" apps/ --include="*.astro" --include="*.md" --include="*.ts"
+# grep para confirmar que não sobra nenhum placeholder de marca por engano
+grep -rnE "<NOME_DA_MARCA>|<NIF>|<morada|marca\.pt" apps/ --include="*.astro" --include="*.ts"
 ```
 
 ## Decisões que ficam para o Pedro
