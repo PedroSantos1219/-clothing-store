@@ -17,16 +17,18 @@ type MedidasCm = {
   manga?: number;
 };
 
+// 1 cor por produto — coerente com a abordagem Everlane; multi-cor viria com selector
+// explícito no futuro. A cor está fixada no nome, e a ficha só selecciona tamanho.
 type ProdutoExemplo = {
   slug: string;
   nome: string;
-  categoria: string;
+  categoria: 'T-shirts' | 'Camisas' | 'Sweatshirts' | 'Casacos' | 'Calças' | 'Saias' | 'Vestidos' | 'Acessórios';
   preco_cent: number;
   descricao: string;
   descricao_composicao: string;
   descricao_medidas: string;
-  cores: string[];
-  tamanhos: string[];
+  cor: string;
+  tamanhos: Array<'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'Único'>;
   medidas_por_tamanho: Record<string, MedidasCm>;
   prefixo_imagem: string;
 };
@@ -42,7 +44,7 @@ const PRODUTOS: ProdutoExemplo[] = [
     descricao_composicao: '100% algodão biológico, 240 g/m². Lavar do avesso a 30°C.',
     descricao_medidas:
       'S — Peito 54, Comprimento 68. M — Peito 57, Comprimento 70. L — Peito 60, Comprimento 72.',
-    cores: ['Preto', 'Cru'],
+    cor: 'Preto',
     tamanhos: ['S', 'M', 'L'],
     medidas_por_tamanho: {
       S: { peito: 54, comprimento: 68 },
@@ -61,7 +63,7 @@ const PRODUTOS: ProdutoExemplo[] = [
     descricao_composicao: '100% linho europeu. Lavar a 30°C, secar à sombra.',
     descricao_medidas:
       'S — Peito 52, Manga 62, Comprimento 72. M — Peito 55, Manga 64, Comprimento 74. L — Peito 58, Manga 66, Comprimento 76.',
-    cores: ['Cru', 'Azul'],
+    cor: 'Cru',
     tamanhos: ['S', 'M', 'L'],
     medidas_por_tamanho: {
       S: { peito: 52, manga: 62, comprimento: 72 },
@@ -80,7 +82,7 @@ const PRODUTOS: ProdutoExemplo[] = [
     descricao_composicao: '80% algodão, 20% poliéster reciclado. Lavar a 30°C.',
     descricao_medidas:
       'S — Peito 50, Comprimento 46. M — Peito 53, Comprimento 48. L — Peito 56, Comprimento 50.',
-    cores: ['Natural', 'Cinza'],
+    cor: 'Natural',
     tamanhos: ['S', 'M', 'L'],
     medidas_por_tamanho: {
       S: { peito: 50, comprimento: 46 },
@@ -99,7 +101,7 @@ const PRODUTOS: ProdutoExemplo[] = [
     descricao_composicao: '98% algodão, 2% elastano. Lavar a 30°C, sem lixívia.',
     descricao_medidas:
       'S — Cintura 74, Anca 98, Comprimento 104. M — Cintura 78, Anca 102, Comprimento 106. L — Cintura 82, Anca 106, Comprimento 108.',
-    cores: ['Cinza', 'Verde'],
+    cor: 'Cinza',
     tamanhos: ['S', 'M', 'L'],
     medidas_por_tamanho: {
       S: { cintura: 74, anca: 98, comprimento: 104 },
@@ -118,7 +120,7 @@ const PRODUTOS: ProdutoExemplo[] = [
     descricao_composicao: '100% cupro. Lavar à mão em água fria.',
     descricao_medidas:
       'S — Peito 44, Cintura 40, Comprimento 118. M — Peito 46, Cintura 42, Comprimento 120. L — Peito 48, Cintura 44, Comprimento 122.',
-    cores: ['Preto', 'Bordeaux'],
+    cor: 'Preto',
     tamanhos: ['S', 'M', 'L'],
     medidas_por_tamanho: {
       S: { peito: 44, cintura: 40, comprimento: 118 },
@@ -141,21 +143,22 @@ async function garantirImagem(prefixo: string, indice: number): Promise<string> 
     // continua e gera
   }
 
-  // Gradiente cinza numerado, 1200x1600, para se distinguir do produto real.
+  // Gradiente cinza numerado, 1800x2400 (>ficha size 1600x2133 para permitir
+  // geração de todas as variantes por sharp sem upscale).
   const cinzaClaro = 210 - indice * 20;
   const cinzaEscuro = cinzaClaro - 40;
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600">
+    <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2400">
       <defs>
         <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="rgb(${cinzaClaro},${cinzaClaro},${cinzaClaro})"/>
           <stop offset="100%" stop-color="rgb(${cinzaEscuro},${cinzaEscuro},${cinzaEscuro})"/>
         </linearGradient>
       </defs>
-      <rect width="1200" height="1600" fill="url(#g)"/>
-      <text x="600" y="820" font-family="Georgia, serif" font-size="220"
+      <rect width="1800" height="2400" fill="url(#g)"/>
+      <text x="900" y="1230" font-family="Georgia, serif" font-size="330"
             fill="rgba(255,255,255,0.6)" text-anchor="middle">${prefixo}</text>
-      <text x="600" y="1000" font-family="Georgia, serif" font-size="140"
+      <text x="900" y="1500" font-family="Georgia, serif" font-size="210"
             fill="rgba(255,255,255,0.4)" text-anchor="middle">${indice}</text>
     </svg>
   `.trim();
@@ -166,6 +169,15 @@ async function garantirImagem(prefixo: string, indice: number): Promise<string> 
 
 async function seed(): Promise<void> {
   const payload = await getPayload({ config });
+
+  // Aplicar migrations antes de qualquer create, para garantir o schema em dia.
+  // Em SQLite sem migrations criadas o adapter faz push automático; em Postgres
+  // esta chamada aplica pendentes de src/migrations.
+  try {
+    await payload.db.migrate();
+  } catch (erro) {
+    payload.logger.warn(`migrate falhou (pode ser normal em SQLite sem migrations): ${(erro as Error).message}`);
+  }
 
   for (const p of PRODUTOS) {
     const existentes = await payload.find({
@@ -184,7 +196,7 @@ async function seed(): Promise<void> {
         data: {
           nome: p.nome,
           slug: p.slug,
-          categoria: p.categoria as never,
+          categoria: p.categoria,
           preco_cent: p.preco_cent,
           descricao: p.descricao,
           descricao_composicao: p.descricao_composicao,
@@ -196,32 +208,46 @@ async function seed(): Promise<void> {
       payload.logger.info(`Produto ${p.slug} criado (id=${produtoId}).`);
     }
 
-    for (const cor of p.cores) {
-      for (const tamanho of p.tamanhos) {
-        const sku = `${p.prefixo_imagem}-${cor.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${tamanho.toLowerCase()}`;
+    // Remover variantes deste produto cuja cor não seja a canónica.
+    // Necessário quando o seed antigo (multi-cor) já correu neste dev.db.
+    const variantesForaDoEsquema = await payload.find({
+      collection: 'variantes',
+      where: {
+        and: [
+          { produto: { equals: produtoId } },
+          { cor: { not_equals: p.cor } },
+        ],
+      },
+      limit: 100,
+    });
+    for (const v of variantesForaDoEsquema.docs) {
+      await payload.delete({ collection: 'variantes', id: v.id });
+    }
 
-        const jaExiste = await payload.find({
-          collection: 'variantes',
-          where: { sku: { equals: sku } },
-          limit: 1,
-        });
+    for (const tamanho of p.tamanhos) {
+      const sku = `${p.prefixo_imagem}-${p.cor.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${tamanho.toLowerCase()}`;
 
-        if (jaExiste.docs.length > 0) {
-          continue;
-        }
+      const jaExiste = await payload.find({
+        collection: 'variantes',
+        where: { sku: { equals: sku } },
+        limit: 1,
+      });
 
-        await payload.create({
-          collection: 'variantes',
-          data: {
-            produto: produtoId as never,
-            tamanho: tamanho as never,
-            cor,
-            sku,
-            stock: 8,
-            medidas_cm: p.medidas_por_tamanho[tamanho] ?? {},
-          },
-        });
+      if (jaExiste.docs.length > 0) {
+        continue;
       }
+
+      await payload.create({
+        collection: 'variantes',
+        data: {
+          produto: produtoId,
+          tamanho,
+          cor: p.cor,
+          sku,
+          stock: 8,
+          medidas_cm: p.medidas_por_tamanho[tamanho] ?? {},
+        },
+      });
     }
 
     for (let i = 1; i <= 3; i++) {
@@ -249,7 +275,7 @@ async function seed(): Promise<void> {
         collection: 'imagens',
         data: {
           alt,
-          produto: produtoId as never,
+          produto: produtoId,
           ordem: i,
         },
         file: {
