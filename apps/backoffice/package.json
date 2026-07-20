@@ -26,6 +26,7 @@
     "@payloadcms/next": "^3.20.0",
     "@payloadcms/richtext-lexical": "^3.20.0",
     "@payloadcms/ui": "^3.20.0",
+    "libsql": "^0.4.7",
     "next": "^15.1.4",
     "payload": "^3.20.0",
     "react": "^19.0.0",
