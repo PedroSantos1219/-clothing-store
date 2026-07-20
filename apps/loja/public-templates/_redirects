@@ -1,0 +1,5 @@
+# www → apex
+https://www.{{DOMAIN}}/* https://{{DOMAIN}}/:splat 301!
+
+# Legado (adicionar quando migrarmos de site antigo)
+# /produto/:id /produtos/:id 301
