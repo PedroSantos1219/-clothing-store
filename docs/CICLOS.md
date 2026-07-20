@@ -62,6 +62,15 @@ Um registo por `/ciclo` completado. Formato:
   - Ficha usa layout Base para 404 (em vez de Response cru)
   - Regra `::view-transition-group(*[...])` inválida removida
   - Linha "Preço com IVA incluído" adicionada à ficha
-- CSO: por lançar após iteração 2
-- Crítico: por lançar após iteração 2
-- QA: por lançar após iteração 2
+- CSO (2026-07-19): **APROVADO — 0 críticos** (3 CORRIGIR pré-deploy + 6 NOTA)
+  - CORRIGIR: `apps/backoffice/next.config.mjs` sem `poweredByHeader:false` nem headers de segurança; CSP `img-src` da loja não cobre host do backoffice; cookie `carrinho-pendente` sem `Secure`.
+  - NOTA relevante: `style-src 'unsafe-hashes'` sem hashes vai matar as View Transitions em produção (inline `style="view-transition-name: produto-${id}"` bloqueado por CSP).
+- Crítico (2026-07-19): **BLOQUEIA** (1 crítico + 4 CORRIGIR + 4 NOTA + 9 VALIDADO)
+  - BLOQUEIO: `Footer.astro:17-18,27` mantém `/loja?categoria=novidades`, `?categoria=esgotados` e `/contactos` — reincidência exacta do bug do Header, presente em 100% das páginas via `Base.astro`.
+  - CORRIGIR: página `/carrinho` não confirma o que foi adicionado (produto/tamanho); contador do Header hardcoded a "0"; guia de tamanhos ausente (`medidas_cm` estruturado existe na BD mas nunca chega ao storefront); promessa "Modelo veste M, 1,78m" em `ARQUITECTURA.md` nunca implementada.
+- QA (2026-07-20): **CORRIGIR** (1 BLOQUEIA + 3 CORRIGIR + 4 NOTA + 23 VALIDADO)
+  - BLOQUEIO: `BarraCompraMobile.astro:65` liga `ligarBarraCompra()` só via `astro:page-load`, mas `Base.astro` não monta `<ClientRouter/>` (View Transitions são CSS-nativo cross-document) — evento nunca dispara e o botão fica sempre `aria-disabled=true`.
+  - CORRIGIR: hero da ficha usa `img.url` original em vez de `sizes.ficha` (Sharp não faz upscale das originais 1200×1600 para o alvo 1600×2133); `sharp` continua em `dependencies` do backoffice (critério 42); `/favicon.svg`, `/apple-touch-icon.png`, `/og/default.png` devolvem 404.
+  - NOTA: cookie banner tapa a barra sticky (ambos `position:fixed bottom:0`); Footer categorias mortas (confirma bloqueio do Crítico); Lighthouse mobile 68 em dev — irrepresentativo, re-medir em `astro build && preview`.
+- Convergências entre revisores (sinal forte): Footer com links mortos (Crítico BLOQUEIA + QA NOTA); CSP `img-src` sem cobrir backoffice (CSO CORRIGIR + Crítico NOTA).
+- Estado: **iteração 3 exige decisão do Pedro** — a spec da iteração 2 limitou explicitamente a 2 iterações máximas; à terceira o ciclo escala.
