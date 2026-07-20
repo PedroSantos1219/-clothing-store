@@ -1,0 +1,86 @@
+---
+import { brand } from '../config/brand';
+
+// Ícones SVG inline — evitam dependência de biblioteca externa e passam o
+// CSP restritivo (self-hosted). Traços simples reconhecíveis, não replicam
+// os logos oficiais das marcas.
+const icones: Record<string, string> = {
+  instagram:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  tiktok:
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 8.6a5.5 5.5 0 0 1-3.5-1.3v7.4a5.7 5.7 0 1 1-5.7-5.7c.3 0 .5 0 .8.1v3a2.7 2.7 0 1 0 1.9 2.6V2h3a5.5 5.5 0 0 0 3.5 3.5z"/></svg>',
+  youtube:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3"/><polygon points="10,9.5 15,12 10,14.5" fill="currentColor" stroke="none"/></svg>',
+  facebook:
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.6 1.6-1.6h1.6V4.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.7H7.8V14h2.7v8z"/></svg>',
+};
+
+const redes = [
+  { chave: 'instagram' as const, url: brand.social.instagram, nome: 'Instagram' },
+  { chave: 'tiktok' as const, url: brand.social.tiktok, nome: 'TikTok' },
+  { chave: 'youtube' as const, url: brand.social.youtube, nome: 'YouTube' },
+  { chave: 'facebook' as const, url: brand.social.facebook, nome: 'Facebook' },
+].filter((r): r is { chave: keyof typeof icones; url: string; nome: string } => Boolean(r.url));
+---
+
+{
+  redes.length > 0 && (
+    <ul role="list" class="redes" aria-label="Redes sociais">
+      {redes.map((r) => (
+        <li>
+          <a
+            href={r.url}
+            target="_blank"
+            rel="noopener noreferrer me"
+            aria-label={`${brand.name} no ${r.nome}`}
+          >
+            <span class="redes__icone" set:html={icones[r.chave]} />
+            <span class="redes__nome">{r.nome}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .redes a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 44px;
+    padding-inline: var(--e-2);
+    color: var(--cor-tinta-suave);
+    transition: color 120ms ease;
+  }
+
+  .redes a:hover,
+  .redes a:focus-visible {
+    color: var(--cor-tinta);
+  }
+
+  .redes__icone {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+  }
+
+  .redes__icone :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .redes__nome {
+    font-size: var(--texto-xs);
+    letter-spacing: 0.02em;
+  }
+</style>
