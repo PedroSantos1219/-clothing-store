@@ -4,19 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "payload dev",
-    "build": "payload build",
-    "start": "NODE_ENV=production node dist/server.js",
+    "dev": "next dev -p 3000",
+    "devsafe": "rimraf .next && next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "generate:types": "payload generate:types",
     "generate:graphql": "payload generate:graphql-schema",
+    "generate:importmap": "payload generate:importmap",
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "migrate:status": "payload migrate:status",
-    "seed": "tsx scripts/seed.ts",
-    "clean": "rimraf dist .payload node_modules"
+    "seed": "tsx --env-file=.env scripts/seed.ts",
+    "clean": "rimraf .next dist node_modules"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.20.0",
