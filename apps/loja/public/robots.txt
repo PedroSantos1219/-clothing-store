@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /carrinho
+Disallow: /checkout
+Disallow: /sucesso
+
+Sitemap: https://marca.pt/sitemap-index.xml
