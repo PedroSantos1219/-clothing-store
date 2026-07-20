@@ -2,7 +2,10 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 
-const site = process.env.PUBLIC_SITE_URL ?? 'https://loja.marca.pt';
+// Astro config corre em Node antes do build TypeScript, por isso não podemos
+// importar apps/loja/src/config/brand.ts — replicamos os fallbacks aqui.
+const site = process.env.PUBLIC_SITE_URL ?? 'https://marca.pt';
+const domain = process.env.PUBLIC_SITE_DOMAIN ?? 'marca.pt';
 
 export default defineConfig({
   site,
@@ -22,7 +25,7 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   image: {
-    domains: ['images.marca.pt'],
+    domains: [`images.${domain}`],
     remotePatterns: [{ protocol: 'https' }],
   },
   vite: {
