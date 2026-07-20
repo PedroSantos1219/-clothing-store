@@ -74,3 +74,36 @@ Um registo por `/ciclo` completado. Formato:
   - NOTA: cookie banner tapa a barra sticky (ambos `position:fixed bottom:0`); Footer categorias mortas (confirma bloqueio do Crítico); Lighthouse mobile 68 em dev — irrepresentativo, re-medir em `astro build && preview`.
 - Convergências entre revisores (sinal forte): Footer com links mortos (Crítico BLOQUEIA + QA NOTA); CSP `img-src` sem cobrir backoffice (CSO CORRIGIR + Crítico NOTA).
 - Estado: **iteração 3 exige decisão do Pedro** — a spec da iteração 2 limitou explicitamente a 2 iterações máximas; à terceira o ciclo escala.
+- Iteração 3 (cirúrgica): ver abaixo
+
+## 2026-07-20 — /ciclo catalogo (iteração 3, cirúrgica)
+
+- Spec: `docs/specs/2026-07-20-catalogo-iteracao-3.md`
+- Objectivo: fechar exclusivamente os 2 BLOQUEIAs da iteração 2 (Crítico + QA). Zero refactor lateral.
+- Base: `e4c8aff`
+- Executor: 3 commits (`4b2f415` Bloco A, `0feb9a6` Bloco B, este commit Bloco C), 3 ficheiros
+- Alterações:
+  - `apps/loja/src/components/BarraCompraMobile.astro` — adicionar listener `DOMContentLoaded` e execução imediata quando `document.readyState` já é `interactive`/`complete`; `astro:page-load` mantido como defensivo. Fecha QA BLOQUEIA #1.
+  - `apps/loja/src/components/Footer.astro` — remover 3 links mortos (`/loja?categoria=novidades`, `/loja?categoria=esgotados`, `/contactos`), colapsar coluna "Loja" inteira (link "Todas as peças" já vive no Header), ajustar `grid-template-columns` para `2fr 1fr 1fr`. Fecha Crítico BLOQUEIA #1.
+  - `docs/CICLOS.md` — este registo.
+- CSO / Crítico / QA: n/a (iteração cirúrgica, sem revisão nova).
+- Estado: pronto para merge após validação humana do Pedro.
+
+### Techdebt registado (defer explícito para próximos ciclos)
+
+Fica para `/ciclo devops` (headers, CSP, favicon/OG assets) ou `/ciclo checkout` (UX carrinho, guia de tamanhos):
+
+- **CSO CORRIGIR #1** — headers de segurança + `poweredByHeader: false` no `apps/backoffice/next.config.mjs`. Antes do primeiro deploy do backoffice.
+- **CSO CORRIGIR #2** — CSP `img-src` da loja não cobre host do backoffice. Antes do primeiro deploy da loja.
+- **CSO CORRIGIR #3** — cookie `carrinho-pendente` sem `Secure`. Curar quando substituir o stub pelo carrinho real.
+- **CSO NOTA #1** — `style-src 'unsafe-hashes'` sem hashes. Mover `view-transition-name` inline para classe + regra CSS em `styles/ficha.css`.
+- **Crítico CORRIGIR #1** — `/carrinho` não confirma o que foi adicionado. Ler `variante_id` e mostrar "Adicionámos [produto], tamanho [X]".
+- **Crítico CORRIGIR #2** — contador do carrinho no `Header.astro:21` hardcoded a "0". Remover ou ler cookie `carrinho-pendente` no SSR.
+- **Crítico CORRIGIR #3** — guia de tamanhos: `medidas_cm` estruturado existe na BD mas nunca chega ao `VarianteSchema`. Expor medidas por tamanho ou remover do backoffice.
+- **Crítico CORRIGIR #4** — promessa "Modelo veste M, 1,78m" em `ARQUITECTURA.md:57` não implementada. Adicionar campo `modelo_veste` ao Produtos ou remover a promessa do doc.
+- **QA CORRIGIR #2** — hero da ficha serve original em vez de `sizes.ficha`. Aumentar SVG do seed para ≥1700×2266 ou baixar o size `ficha` em `Imagens.ts:12` para 1200×1600.
+- **QA CORRIGIR #3** — `sharp` em `dependencies` do backoffice; mover para `devDependencies`.
+- **QA CORRIGIR #4** — `/favicon.svg`, `/apple-touch-icon.png`, `/og/default.png` devolvem 404. Criar assets em `apps/loja/public/`.
+- **QA NOTA #5** — cookie banner tapa a barra sticky. Subir a barra ou mostrá-la só após consentimento.
+- **QA NOTA #7** — WCAG 2.5.3 label-content-name-mismatch no link do carrinho (`Header.astro:19-22`).
+- **QA NOTA #8** — re-medir Lighthouse mobile contra `astro build && preview` antes de decidir performance.
