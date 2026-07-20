@@ -2,6 +2,7 @@ import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { sqliteAdapter } from '@payloadcms/db-sqlite';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
+import sharp from 'sharp';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -56,6 +57,7 @@ export default buildConfig({
     WebhookEvents,
   ],
   editor: lexicalEditor(),
+  sharp,
   secret: process.env.PAYLOAD_SECRET ?? (() => { throw new Error('PAYLOAD_SECRET em falta'); })(),
   typescript: {
     outputFile: path.resolve(dirname, 'src/payload-types.ts'),
@@ -67,5 +69,4 @@ export default buildConfig({
   csrf: [
     process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321',
   ].filter(Boolean),
-  rateLimit: { max: 500, window: 15 * 60 * 1000 },
 });

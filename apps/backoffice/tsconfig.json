@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
+    "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
     "noImplicitAny": true,
@@ -23,9 +23,17 @@
       "~/*": ["./src/*"],
       "~collections/*": ["./src/collections/*"],
       "~views/*": ["./src/views/*"],
-      "~access/*": ["./src/access/*"]
+      "~access/*": ["./src/access/*"],
+      "@payload-config": ["./payload.config.ts"]
     }
   },
-  "include": ["src", "next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", ".next"]
+  "include": [
+    "src",
+    "app",
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": ["node_modules", "dist", ".next/cache"]
 }
