@@ -13,8 +13,17 @@
 
 const env = import.meta.env;
 
+// Uma string vazia em env é tratada como "não configurado" — assim
+// vale a pena ter PUBLIC_SOCIAL_INSTAGRAM="" no .env.example sem que o
+// componente SocialLinks renderize um botão que não vai a lado nenhum.
+function opt(valor: string | undefined): string | undefined {
+  const limpo = valor?.trim();
+  return limpo && limpo.length > 0 ? limpo : undefined;
+}
+
 export const brand = {
   name: env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>',
+  slogan: opt(env.PUBLIC_SITE_SLOGAN),
   siteUrl: env.PUBLIC_SITE_URL ?? 'https://marca.pt',
   domain: env.PUBLIC_SITE_DOMAIN ?? 'marca.pt',
 
