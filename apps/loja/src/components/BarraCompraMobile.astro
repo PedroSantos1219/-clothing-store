@@ -62,5 +62,11 @@ const { precoFormatado, formularioId } = Astro.props;
     actualizar();
   }
 
+  // View Transitions cross-document (sem ClientRouter): astro:page-load nunca
+  // dispara; DOMContentLoaded ou execução imediata cobrem o load inicial.
+  document.addEventListener('DOMContentLoaded', ligarBarraCompra);
   document.addEventListener('astro:page-load', ligarBarraCompra);
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    ligarBarraCompra();
+  }
 </script>
