@@ -1,6 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
-const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>';
+import { brand } from '../../config/brand';
 ---
 
 <Base title="Termos e condições">
@@ -9,7 +9,10 @@ const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>';
 
     <section>
       <h2>1. Vendedor</h2>
-      <p>{nomeMarca}, NIF &lt;NIF&gt;, com sede em &lt;morada fiscal&gt;.</p>
+      <p>
+        {brand.legal.denominacao || brand.name}, NIF {brand.legal.nif},
+        com sede em {brand.legal.morada}.
+      </p>
     </section>
 
     <section>
@@ -37,7 +40,8 @@ const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>';
         &lt;a decidir: por conta do cliente ou grátis&gt;.
       </p>
       <p>
-        Para exercer este direito, contacta <a href="mailto:encomendas@marca.pt">encomendas@marca.pt</a>
+        Para exercer este direito, contacta
+        <a href={`mailto:${brand.emails.encomendas}`}>{brand.emails.encomendas}</a>
         com o número de encomenda. Vais receber uma etiqueta de devolução por email.
       </p>
       <p>
