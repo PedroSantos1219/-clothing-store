@@ -13,84 +13,101 @@ if (!slug) {
 const produto = await obterProdutoPorSlug(slug);
 
 if (!produto) {
-  return new Response('Peça não encontrada', { status: 404 });
+  Astro.response.status = 404;
 }
 
-const precoFormatado = new Intl.NumberFormat('pt-PT', {
-  style: 'currency',
-  currency: 'EUR',
-}).format(produto.preco_cent / 100);
-
-const formularioId = `ficha-${produto.id}`;
+const precoFormatado = produto
+  ? new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(produto.preco_cent / 100)
+  : '';
+const formularioId = produto ? `ficha-${produto.id}` : '';
+const imagemOg = produto?.imagens[0]?.sizes?.card?.url ?? produto?.imagens[0]?.url;
 ---
 
-<Base
-  title={`${produto.nome} — Ficha da peça`}
-  descricao={produto.descricao ?? undefined}
-  imagemOg={produto.imagens[0]?.url}
->
-  <article class="ficha container">
-    <div class="ficha__imagens">
-      {produto.imagens.map((img, i) => (
-        <img
-          src={img.url}
-          alt={img.alt}
-          width="1200"
-          height="1600"
-          loading={i === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchpriority={i === 0 ? 'high' : 'auto'}
-          style={i === 0 ? `view-transition-name: produto-${produto.id};` : undefined}
-        />
-      ))}
-    </div>
+{!produto && (
+  <Base title="Peça não encontrada" descricao="A peça que procuras já não existe ou foi retirada." noindex>
+    <section class="container ficha-vazia">
+      <h1>Peça não encontrada</h1>
+      <p>
+        A peça que procuras já não existe ou foi retirada da loja.
+        <a href="/loja">Ver todas as peças</a>.
+      </p>
+    </section>
+  </Base>
+)}
 
-    <div class="ficha__lado">
-      <h1 class="ficha__nome">{produto.nome}</h1>
-      <p class="ficha__preco">{precoFormatado}</p>
+{produto && (
+  <Base
+    title={`${produto.nome} — Ficha da peça`}
+    descricao={produto.descricao ?? undefined}
+    imagemOg={imagemOg}
+  >
+    <article class="ficha container">
+      <div class="ficha__imagens">
+        {produto.imagens.map((img, i) => {
+          const src = img.sizes?.ficha?.url ?? img.url;
+          return (
+            <img
+              src={src}
+              alt={img.alt}
+              width="1200"
+              height="1600"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+              style={i === 0 ? `view-transition-name: produto-${produto.id};` : undefined}
+            />
+          );
+        })}
+      </div>
 
-      {produto.descricao && (
-        <p class="ficha__descricao">{produto.descricao}</p>
-      )}
+      <div class="ficha__lado">
+        <h1 class="ficha__nome">{produto.nome}</h1>
+        <p class="ficha__preco">{precoFormatado}</p>
+        <p class="ficha__iva">Preço com IVA incluído</p>
 
-      <form id={formularioId} class="ficha__form" method="post" action="/api/carrinho">
-        <fieldset class="ficha__campo">
-          <legend>Tamanho</legend>
-          <div class="ficha__variantes" role="radiogroup">
-            {produto.variantes.map((v) => (
-              <label class="variante" data-esgotado={v.stock === 0}>
-                <input
-                  type="radio"
-                  name="variante_id"
-                  value={v.id}
-                  required
-                  disabled={v.stock === 0}
-                />
-                <span>{v.tamanho}</span>
-                {v.stock === 0 && <span class="variante__esgotado">Esgotado</span>}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {produto.descricao && (
+          <p class="ficha__descricao">{produto.descricao}</p>
+        )}
 
-        <button type="submit" class="botao">Adicionar ao carrinho</button>
-      </form>
+        <form id={formularioId} class="ficha__form" method="post" action="/api/carrinho">
+          <fieldset class="ficha__campo">
+            <legend>Tamanho</legend>
+            <div class="ficha__variantes" role="radiogroup">
+              {produto.variantes.map((v) => (
+                <label class="variante" data-esgotado={v.stock === 0}>
+                  <input
+                    type="radio"
+                    name="variante_id"
+                    value={v.id}
+                    required
+                    disabled={v.stock === 0}
+                  />
+                  <span>{v.tamanho}</span>
+                  {v.stock === 0 && <span class="variante__esgotado">Esgotado</span>}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      {produto.descricao_composicao && (
-        <details class="ficha__detalhe">
-          <summary>Composição e cuidados</summary>
-          <p>{produto.descricao_composicao}</p>
-        </details>
-      )}
+          <button type="submit" class="botao">Adicionar ao carrinho</button>
+        </form>
 
-      {produto.descricao_medidas && (
-        <details class="ficha__detalhe">
-          <summary>Medidas reais (cm)</summary>
-          <p>{produto.descricao_medidas}</p>
-        </details>
-      )}
-    </div>
-  </article>
+        {produto.descricao_composicao && (
+          <details class="ficha__detalhe">
+            <summary>Composição e cuidados</summary>
+            <p>{produto.descricao_composicao}</p>
+          </details>
+        )}
 
-  <BarraCompraMobile precoFormatado={precoFormatado} formularioId={formularioId} />
-</Base>
+        {produto.descricao_medidas && (
+          <details class="ficha__detalhe">
+            <summary>Medidas reais (cm)</summary>
+            <p>{produto.descricao_medidas}</p>
+          </details>
+        )}
+      </div>
+    </article>
+
+    <BarraCompraMobile precoFormatado={precoFormatado} formularioId={formularioId} />
+  </Base>
+)}
