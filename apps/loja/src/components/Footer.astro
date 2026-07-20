@@ -1,5 +1,6 @@
 ---
 import { brand } from '../config/brand';
+import SocialLinks from './SocialLinks.astro';
 const ano = new Date().getFullYear();
 ---
 
@@ -8,6 +9,7 @@ const ano = new Date().getFullYear();
     <div class="rodape__coluna">
       <p class="rodape__marca">{brand.name}</p>
       <p class="rodape__nota">Roupa desenhada em Portugal.</p>
+      <SocialLinks />
     </div>
 
     <div class="rodape__coluna">
