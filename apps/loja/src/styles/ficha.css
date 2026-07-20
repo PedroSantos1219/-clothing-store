@@ -1,0 +1,190 @@
+/* Estilos da ficha de produto — mobile-first, barra sticky respeita safe-area. */
+
+.ficha {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e-8);
+  padding-block: var(--e-8);
+  /* Espaço para a barra sticky no fundo em mobile não tapar o conteúdo. */
+  padding-bottom: calc(var(--e-24) + env(safe-area-inset-bottom, 0px));
+}
+
+.ficha__imagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+}
+
+.ficha__imagens img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: #f4f4f4;
+}
+
+.ficha__lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.ficha__nome {
+  font-size: var(--texto-2xl);
+}
+
+.ficha__preco {
+  font-size: var(--texto-lg);
+}
+
+.ficha__descricao {
+  color: var(--cor-tinta-suave);
+}
+
+.ficha__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.ficha__campo {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ficha__campo legend {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  margin-bottom: var(--e-2);
+}
+
+.ficha__variantes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.variante {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 var(--e-3);
+  border: 1px solid var(--cor-linha);
+  cursor: pointer;
+  font-size: var(--texto-sm);
+}
+
+.variante:has(input:checked) {
+  background: var(--cor-tinta);
+  color: var(--cor-fundo);
+  border-color: var(--cor-tinta);
+}
+
+.variante[data-esgotado='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.variante input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.variante__esgotado {
+  font-size: var(--texto-xs);
+  margin-left: var(--e-1);
+}
+
+.ficha__detalhe {
+  padding: var(--e-4) 0;
+  border-top: 1px solid var(--cor-linha);
+}
+
+.ficha__detalhe summary {
+  cursor: pointer;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.ficha__detalhe p {
+  margin-top: var(--e-3);
+  color: var(--cor-tinta-suave);
+  font-size: var(--texto-sm);
+}
+
+/* Barra sticky de compra — só em mobile e tablet estreito. */
+.barra-compra {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 56px;
+  padding: var(--e-2) var(--gutter);
+  padding-bottom: calc(var(--e-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-fundo);
+  border-top: 1px solid var(--cor-linha);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  animation: barra-compra-entrada 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.barra-compra__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.barra-compra__preco {
+  font-size: var(--texto-base);
+  font-weight: 500;
+}
+
+.barra-compra__tamanho {
+  font-size: var(--texto-xs);
+  color: var(--cor-tinta-suave);
+}
+
+.barra-compra__botao {
+  min-height: 48px;
+  padding-inline: var(--e-4);
+  font-size: var(--texto-sm);
+  flex-shrink: 0;
+}
+
+@keyframes barra-compra-entrada {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-compra {
+    animation: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .ficha {
+    grid-template-columns: 3fr 2fr;
+    gap: var(--e-12);
+    padding-bottom: var(--e-16);
+  }
+
+  .ficha__lado {
+    position: sticky;
+    top: calc(var(--e-16) + var(--e-8));
+    align-self: start;
+  }
+
+  /* Em desktop o formulário lateral já basta — a barra fica escondida. */
+  .barra-compra {
+    display: none;
+  }
+}

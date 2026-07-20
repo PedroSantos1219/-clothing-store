@@ -1,0 +1,49 @@
+---
+interface Props {
+  precoFormatado: string;
+  formularioId: string;
+}
+
+const { precoFormatado, formularioId } = Astro.props;
+---
+
+<aside class="barra-compra" role="region" aria-label="Compra rápida">
+  <div class="barra-compra__resumo">
+    <span class="barra-compra__preco">{precoFormatado}</span>
+    <span class="barra-compra__tamanho" data-barra-compra-tamanho>
+      Escolhe um tamanho
+    </span>
+  </div>
+  <button
+    type="submit"
+    form={formularioId}
+    class="botao barra-compra__botao"
+    data-barra-compra-botao
+    disabled
+  >
+    Adicionar
+  </button>
+</aside>
+
+<script is:inline define:vars={{ formularioId }}>
+  const form = document.getElementById(formularioId);
+  const legenda = document.querySelector('[data-barra-compra-tamanho]');
+  const botao = document.querySelector('[data-barra-compra-botao]');
+
+  if (form && legenda && botao) {
+    const actualizar = () => {
+      const escolhido = form.querySelector('input[name="variante_id"]:checked');
+      if (escolhido) {
+        const rotulo = escolhido.closest('label')?.querySelector('span')?.textContent?.trim();
+        legenda.textContent = rotulo ? `Tamanho ${rotulo}` : 'Tamanho seleccionado';
+        botao.disabled = false;
+      } else {
+        legenda.textContent = 'Escolhe um tamanho';
+        botao.disabled = true;
+      }
+    };
+
+    form.addEventListener('change', actualizar);
+    actualizar();
+  }
+</script>
