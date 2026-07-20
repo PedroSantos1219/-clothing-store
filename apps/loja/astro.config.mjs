@@ -29,9 +29,6 @@ export default defineConfig({
     ssr: {
       external: ['stripe'],
     },
-    build: {
-      cssMinify: 'lightningcss',
-    },
   },
   security: {
     checkOrigin: true,
