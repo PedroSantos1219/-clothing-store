@@ -1,5 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
+import { brand } from '../../config/brand';
 ---
 
 <Base title="Devoluções">
@@ -18,7 +19,8 @@ import Base from '~/layouts/Base.astro';
       <h2>Como devolver</h2>
       <ol>
         <li>
-          Envia email para <a href="mailto:encomendas@marca.pt">encomendas@marca.pt</a>
+          Envia email para
+          <a href={`mailto:${brand.emails.encomendas}`}>{brand.emails.encomendas}</a>
           com o número de encomenda e o motivo (opcional mas ajuda a melhorar).
         </li>
         <li>Recebes uma etiqueta CTT no email dentro de 24 horas.</li>
