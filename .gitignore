@@ -66,6 +66,9 @@ backups/
 # Uploads locais (só remoto em prod)
 public/uploads/
 apps/backoffice/media/
+apps/backoffice/imagens/
 
 # Payload
 apps/backoffice/src/payload-types.ts
+apps/backoffice/dev.db
+apps/backoffice/dev.db-*
