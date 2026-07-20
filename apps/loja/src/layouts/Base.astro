@@ -16,7 +16,7 @@ const { title, descricao, imagemOg, canonical, noindex } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
 const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? 'https://marca.pt';
 const urlActual = canonical ?? new URL(Astro.url.pathname, siteUrl).toString();
-const ogImage = imagemOg ?? `${siteUrl}/og/default.png`;
+const ogImage = imagemOg ?? `${siteUrl}/og/default.svg`;
 ---
 
 <!doctype html>
@@ -47,9 +47,9 @@ const ogImage = imagemOg ?? `${siteUrl}/og/default.png`;
     {descricao && <meta name="twitter:description" content={descricao} />}
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- Icons -->
+    <!-- Icons — placeholders SVG até a marca ficar decidida -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
 
     <!-- Preload fonts (adicionar quando escolhida) -->
     <!-- <link rel="preload" href="/fonts/marca-regular.woff2" as="font" type="font/woff2" crossorigin /> -->
