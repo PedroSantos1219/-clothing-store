@@ -1,0 +1,12 @@
+# Base de dados SQLite local (dev sem Docker)
+dev.db
+dev.db-*
+
+# Uploads locais do Payload
+media/
+
+# Types gerados
+src/payload-types.ts
+
+# Placeholders gerados pelo seed
+scripts/imagens-exemplo/*.jpg
