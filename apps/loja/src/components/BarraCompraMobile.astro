@@ -7,7 +7,13 @@ interface Props {
 const { precoFormatado, formularioId } = Astro.props;
 ---
 
-<aside class="barra-compra" role="region" aria-label="Compra rápida">
+<aside
+  class="barra-compra"
+  role="region"
+  aria-label="Compra rápida"
+  data-barra-compra
+  data-form-id={formularioId}
+>
   <div class="barra-compra__resumo">
     <span class="barra-compra__preco">{precoFormatado}</span>
     <span class="barra-compra__tamanho" data-barra-compra-tamanho>
@@ -19,31 +25,42 @@ const { precoFormatado, formularioId } = Astro.props;
     form={formularioId}
     class="botao barra-compra__botao"
     data-barra-compra-botao
-    disabled
+    aria-disabled="true"
   >
     Adicionar
   </button>
 </aside>
 
-<script is:inline define:vars={{ formularioId }}>
-  const form = document.getElementById(formularioId);
-  const legenda = document.querySelector('[data-barra-compra-tamanho]');
-  const botao = document.querySelector('[data-barra-compra-botao]');
+<script>
+  // Script bundled (sem is:inline) para respeitar CSP sem `unsafe-inline`.
+  // Corre em cada navegação para funcionar com View Transitions.
+  function ligarBarraCompra(): void {
+    const barra = document.querySelector<HTMLElement>('[data-barra-compra]');
+    if (!barra) return;
 
-  if (form && legenda && botao) {
-    const actualizar = () => {
-      const escolhido = form.querySelector('input[name="variante_id"]:checked');
+    const formularioId = barra.dataset.formId;
+    if (!formularioId) return;
+
+    const form = document.getElementById(formularioId);
+    const legenda = barra.querySelector<HTMLElement>('[data-barra-compra-tamanho]');
+    const botao = barra.querySelector<HTMLButtonElement>('[data-barra-compra-botao]');
+    if (!form || !legenda || !botao) return;
+
+    const actualizar = (): void => {
+      const escolhido = form.querySelector<HTMLInputElement>('input[name="variante_id"]:checked');
       if (escolhido) {
         const rotulo = escolhido.closest('label')?.querySelector('span')?.textContent?.trim();
         legenda.textContent = rotulo ? `Tamanho ${rotulo}` : 'Tamanho seleccionado';
-        botao.disabled = false;
+        botao.setAttribute('aria-disabled', 'false');
       } else {
         legenda.textContent = 'Escolhe um tamanho';
-        botao.disabled = true;
+        botao.setAttribute('aria-disabled', 'true');
       }
     };
 
     form.addEventListener('change', actualizar);
     actualizar();
   }
+
+  document.addEventListener('astro:page-load', ligarBarraCompra);
 </script>

@@ -36,6 +36,22 @@
   font-size: var(--texto-lg);
 }
 
+.ficha__iva {
+  font-size: var(--texto-xs);
+  color: var(--cor-tinta-suave);
+  margin-top: calc(-1 * var(--e-3));
+}
+
+.ficha-vazia {
+  padding-block: var(--e-16);
+  text-align: center;
+  color: var(--cor-tinta-suave);
+}
+
+.ficha-vazia h1 {
+  margin-bottom: var(--e-4);
+}
+
 .ficha__descricao {
   color: var(--cor-tinta-suave);
 }
@@ -157,6 +173,11 @@
   padding-inline: var(--e-4);
   font-size: var(--texto-sm);
   flex-shrink: 0;
+}
+
+.barra-compra__botao[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 @keyframes barra-compra-entrada {
