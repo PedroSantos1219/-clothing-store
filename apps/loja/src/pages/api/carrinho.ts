@@ -23,7 +23,7 @@ export const POST: APIRoute = async ({ request }) => {
     status: 303,
     headers: {
       Location: '/carrinho',
-      'Set-Cookie': 'carrinho-pendente=1; Path=/; HttpOnly; SameSite=Lax',
+      'Set-Cookie': 'carrinho-pendente=1; Path=/; HttpOnly; SameSite=Lax; Secure',
     },
   });
 };
