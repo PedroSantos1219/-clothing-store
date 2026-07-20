@@ -1,0 +1,140 @@
+---
+import Base from '~/layouts/Base.astro';
+import { brand } from '../config/brand';
+import SocialLinks from '~components/SocialLinks.astro';
+---
+
+<Base
+  title={`Sobre — ${brand.name}`}
+  descricao={`Quem somos, o que fazemos e porque começámos a fazer roupa em Portugal.`}
+>
+  <article class="sobre container">
+    <header class="sobre__hero">
+      <p class="sobre__etiqueta">Sobre</p>
+      <h1 class="sobre__titulo">
+        {brand.slogan ?? 'Roupa desenhada em Portugal, feita para durar.'}
+      </h1>
+    </header>
+
+    <section class="sobre__bloco">
+      <h2>Como começou</h2>
+      <p>
+        Começámos com uma frustração simples: comprar uma t-shirt lisa em
+        Portugal não devia obrigar-nos a escolher entre uma marca sem alma
+        e outra que custa o dobro pelo mesmo tecido. Fomos ver quem
+        confecciona a sério cá, fizemos as primeiras dezenas em pequena
+        escala e vendemos entre amigos. As respostas foram melhores do que
+        pensámos.
+      </p>
+      <p>
+        {brand.name} nasceu dessa iteração. Continuamos a fazer poucas
+        peças, sem colecções contínuas, com quem já conhecemos há anos.
+      </p>
+    </section>
+
+    <section class="sobre__bloco">
+      <h2>Como trabalhamos</h2>
+      <ul>
+        <li>
+          <strong>Produção em Portugal.</strong> Confecção no distrito do
+          Porto, malharia no Vale do Ave. Sem intermediários fora do país.
+        </li>
+        <li>
+          <strong>Séries curtas.</strong> Reforçamos o que sai. Não
+          empurramos stock com descontos agressivos.
+        </li>
+        <li>
+          <strong>Materiais francos.</strong> Cotton combed 100%,
+          gramagens declaradas na ficha de cada peça, tabelas de medidas
+          reais.
+        </li>
+        <li>
+          <strong>Envios em 24 a 48 horas úteis.</strong> Se falhamos,
+          dizemos porquê.
+        </li>
+      </ul>
+    </section>
+
+    <section class="sobre__bloco">
+      <h2>Onde estamos</h2>
+      <p>
+        A operação é online. As encomendas saem de armazém próprio; para
+        provas ou eventos abertos ao público, comunicamos por email e nas
+        redes.
+      </p>
+      <SocialLinks />
+    </section>
+
+    <section class="sobre__bloco">
+      <h2>Falar connosco</h2>
+      <p>
+        Dúvidas sobre encomendas, tamanhos ou trocas:
+        <a href={`mailto:${brand.emails.encomendas}`}>{brand.emails.encomendas}</a>.
+      </p>
+      <p>
+        Pedidos ao abrigo do RGPD (aceder, corrigir, apagar dados):
+        <a href={`mailto:${brand.emails.privacidade}`}>{brand.emails.privacidade}</a>.
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .sobre {
+    padding-block: var(--e-12);
+    max-width: 44rem;
+  }
+
+  .sobre__hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+    margin-bottom: var(--e-10);
+  }
+
+  .sobre__etiqueta {
+    font-size: var(--texto-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--cor-tinta-suave);
+  }
+
+  .sobre__titulo {
+    font-family: var(--fonte-titulo);
+    font-size: clamp(var(--texto-2xl), 5vw, var(--texto-3xl));
+    line-height: 1.15;
+    max-width: 24ch;
+  }
+
+  .sobre__bloco {
+    margin-top: var(--e-10);
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+  }
+
+  .sobre__bloco h2 {
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-lg);
+    letter-spacing: 0.01em;
+  }
+
+  .sobre__bloco p,
+  .sobre__bloco li {
+    line-height: 1.6;
+    color: var(--cor-tinta);
+  }
+
+  .sobre__bloco ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+    padding-left: var(--e-5);
+  }
+
+  .sobre__bloco a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+</style>
