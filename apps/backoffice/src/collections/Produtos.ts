@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { requerPapel } from '../access/porPapel';
+import { requerPapel, requerPapelField } from '../access/porPapel';
 
 export const Produtos: CollectionConfig = {
   slug: 'produtos',
@@ -14,7 +14,11 @@ export const Produtos: CollectionConfig = {
     listSearchableFields: ['nome', 'slug', 'categoria'],
   },
   access: {
-    read: () => true,
+    // Admin autenticado vê tudo. Público anónimo só vê o que está publicado.
+    read: ({ req }) => {
+      if (req.user) return true;
+      return { publicado: { equals: true } };
+    },
     create: requerPapel('marketing'),
     update: requerPapel('marketing'),
     delete: requerPapel('marketing'),
@@ -92,7 +96,11 @@ export const Produtos: CollectionConfig = {
             width: '33%',
             description: 'Custo real (produção + acessórios). Usado para margem.',
           },
-          access: { read: requerPapel('owner', 'contabilidade').bind(null) as never },
+          access: {
+            read: requerPapelField('owner', 'contabilidade'),
+            create: requerPapelField('owner', 'contabilidade'),
+            update: requerPapelField('owner', 'contabilidade'),
+          },
         },
         {
           name: 'margem_liquida',

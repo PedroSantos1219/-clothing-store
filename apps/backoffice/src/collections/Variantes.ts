@@ -12,7 +12,11 @@ export const Variantes: CollectionConfig = {
     group: 'Catálogo',
   },
   access: {
-    read: () => true,
+    // Admin autenticado vê tudo. Público anónimo só vê variantes de produtos publicados.
+    read: ({ req }) => {
+      if (req.user) return true;
+      return { 'produto.publicado': { equals: true } };
+    },
     create: requerPapel('marketing', 'operacoes'),
     update: requerPapel('marketing', 'operacoes'),
     delete: requerPapel('marketing'),
