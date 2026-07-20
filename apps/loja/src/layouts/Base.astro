@@ -1,0 +1,66 @@
+---
+import '~styles/base.css';
+import Header from '~components/Header.astro';
+import Footer from '~components/Footer.astro';
+import CookieBanner from '~components/CookieBanner.astro';
+
+interface Props {
+  title: string;
+  descricao?: string;
+  imagemOg?: string;
+  canonical?: string;
+  noindex?: boolean;
+}
+
+const { title, descricao, imagemOg, canonical, noindex } = Astro.props;
+const siteName = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? 'https://marca.pt';
+const urlActual = canonical ?? new URL(Astro.url.pathname, siteUrl).toString();
+const ogImage = imagemOg ?? `${siteUrl}/og/default.png`;
+---
+
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111111" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <title>{title}</title>
+    {descricao && <meta name="description" content={descricao} />}
+    <link rel="canonical" href={urlActual} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    {descricao && <meta property="og:description" content={descricao} />}
+    <meta property="og:url" content={urlActual} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="pt_PT" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {descricao && <meta name="twitter:description" content={descricao} />}
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Preload fonts (adicionar quando escolhida) -->
+    <!-- <link rel="preload" href="/fonts/marca-regular.woff2" as="font" type="font/woff2" crossorigin /> -->
+  </head>
+  <body>
+    <a href="#conteudo-principal" class="skip-link">Saltar para o conteúdo</a>
+    <Header />
+    <main id="conteudo-principal">
+      <slot />
+    </main>
+    <Footer />
+    <CookieBanner />
+  </body>
+</html>

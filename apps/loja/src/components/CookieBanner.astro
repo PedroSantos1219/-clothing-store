@@ -1,0 +1,161 @@
+---
+// Banner de consentimento RGPD.
+// Regras: recusar tem que ter o mesmo peso visual que aceitar.
+// Analytics e Pixel só disparam APÓS aceitar.
+// Estado persiste em cookie de 12 meses.
+---
+
+<div id="cookie-banner" class="banner" hidden role="dialog" aria-labelledby="banner-titulo" aria-describedby="banner-texto">
+  <div class="banner__interior">
+    <div class="banner__texto">
+      <p id="banner-titulo" class="banner__titulo">Cookies</p>
+      <p id="banner-texto">
+        Usamos cookies próprios para operar a loja (essenciais) e cookies de
+        análise anónima para percebermos o que funciona. Podes aceitar ou recusar.
+        <a href="/legal/privacidade">Ler mais</a>.
+      </p>
+    </div>
+    <div class="banner__accoes">
+      <button type="button" data-cookie-action="recusar" class="banner__botao banner__botao--secundario">
+        Recusar
+      </button>
+      <button type="button" data-cookie-action="aceitar" class="banner__botao">
+        Aceitar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const NOME_COOKIE = 'consentimento';
+  const DIAS = 365;
+
+  function ler(nome) {
+    return document.cookie.split('; ').find((c) => c.startsWith(`${nome}=`))?.split('=')[1];
+  }
+
+  function escrever(nome, valor, dias) {
+    const expira = new Date(Date.now() + dias * 86400_000).toUTCString();
+    const seguro = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${nome}=${valor}; Expires=${expira}; Path=/; SameSite=Lax${seguro}`;
+  }
+
+  function mostrar() {
+    const banner = document.getElementById('cookie-banner');
+    if (banner) banner.hidden = false;
+  }
+
+  function esconder() {
+    const banner = document.getElementById('cookie-banner');
+    if (banner) banner.hidden = true;
+  }
+
+  function activarAnaliticas() {
+    // Adicionar aqui GA4 / Plausible / etc. — só chamado após aceitar.
+    window.dispatchEvent(new CustomEvent('consentimento:aceite'));
+  }
+
+  const consentimento = ler(NOME_COOKIE);
+  if (!consentimento) {
+    mostrar();
+  } else if (consentimento === 'aceite') {
+    activarAnaliticas();
+  }
+
+  document.querySelectorAll('[data-cookie-action]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const accao = botao.getAttribute('data-cookie-action');
+      escrever(NOME_COOKIE, accao === 'aceitar' ? 'aceite' : 'recusado', DIAS);
+      esconder();
+      if (accao === 'aceitar') activarAnaliticas();
+    });
+  });
+</script>
+
+<style>
+  .banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: var(--e-4);
+    background: var(--cor-fundo);
+    border-top: 1px solid var(--cor-linha);
+    box-shadow: 0 -4px 20px rgb(0 0 0 / 8%);
+    z-index: 50;
+  }
+
+  .banner[hidden] {
+    display: none;
+  }
+
+  .banner__interior {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    display: grid;
+    gap: var(--e-4);
+  }
+
+  .banner__titulo {
+    font-weight: 600;
+    margin-bottom: var(--e-1);
+  }
+
+  .banner__texto {
+    font-size: var(--texto-sm);
+    color: var(--cor-tinta-suave);
+    max-width: 60ch;
+  }
+
+  .banner__texto p {
+    margin: 0;
+  }
+
+  .banner__texto a {
+    text-decoration: underline;
+  }
+
+  .banner__accoes {
+    display: flex;
+    gap: var(--e-3);
+  }
+
+  .banner__botao {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: var(--e-3) var(--e-4);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    background: var(--cor-tinta);
+    color: var(--cor-fundo);
+    border-radius: var(--raio-sm);
+    cursor: pointer;
+    transition: opacity var(--transicao-rapida);
+  }
+
+  .banner__botao:hover {
+    opacity: 0.85;
+  }
+
+  .banner__botao--secundario {
+    background: transparent;
+    color: var(--cor-tinta);
+    border: 1px solid var(--cor-tinta);
+  }
+
+  @media (min-width: 640px) {
+    .banner__interior {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+
+    .banner__accoes {
+      flex-shrink: 0;
+    }
+
+    .banner__botao {
+      flex: 0 0 auto;
+      min-width: 120px;
+    }
+  }
+</style>

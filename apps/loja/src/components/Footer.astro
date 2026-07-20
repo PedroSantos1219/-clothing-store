@@ -1,0 +1,123 @@
+---
+const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape">
+  <div class="container rodape__interior">
+    <div class="rodape__coluna">
+      <p class="rodape__marca">{nomeMarca}</p>
+      <p class="rodape__nota">Roupa desenhada em Portugal.</p>
+    </div>
+
+    <div class="rodape__coluna">
+      <h3 class="rodape__titulo">Loja</h3>
+      <ul role="list" class="rodape__lista">
+        <li><a href="/loja">Todas as peças</a></li>
+        <li><a href="/loja?categoria=novidades">Novidades</a></li>
+        <li><a href="/loja?categoria=esgotados">Últimas unidades</a></li>
+      </ul>
+    </div>
+
+    <div class="rodape__coluna">
+      <h3 class="rodape__titulo">Ajuda</h3>
+      <ul role="list" class="rodape__lista">
+        <li><a href="/legal/envios">Envios</a></li>
+        <li><a href="/legal/devolucoes">Devoluções</a></li>
+        <li><a href="/contactos">Contactos</a></li>
+      </ul>
+    </div>
+
+    <div class="rodape__coluna">
+      <h3 class="rodape__titulo">Legal</h3>
+      <ul role="list" class="rodape__lista">
+        <li><a href="/legal/privacidade">Política de privacidade</a></li>
+        <li><a href="/legal/termos">Termos e condições</a></li>
+        <li>
+          <a href="https://www.livroreclamacoes.pt/inicio" target="_blank" rel="noopener">
+            Livro de Reclamações
+          </a>
+        </li>
+        <li>
+          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">
+            Resolução de litígios (ODR)
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container rodape__fundo">
+    <p>&copy; {ano} {nomeMarca}. NIF: &lt;NIF&gt;. &lt;Morada fiscal&gt;.</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    margin-top: var(--e-24);
+    padding-block: var(--e-12) var(--e-6);
+    background: var(--cor-fundo);
+    border-top: 1px solid var(--cor-linha);
+  }
+
+  .rodape__interior {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--e-8);
+  }
+
+  .rodape__coluna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+  }
+
+  .rodape__marca {
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-lg);
+  }
+
+  .rodape__nota {
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+  }
+
+  .rodape__titulo {
+    font-family: var(--fonte-corpo);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--e-2);
+  }
+
+  .rodape__lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: var(--texto-sm);
+  }
+
+  .rodape__fundo {
+    margin-top: var(--e-8);
+    padding-top: var(--e-6);
+    border-top: 1px solid var(--cor-linha);
+    font-size: var(--texto-xs);
+    color: var(--cor-tinta-suave);
+  }
+
+  @media (min-width: 640px) {
+    .rodape__interior {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .rodape__interior {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+  }
+</style>

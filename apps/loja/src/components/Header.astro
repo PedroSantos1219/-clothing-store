@@ -1,0 +1,96 @@
+---
+const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+---
+
+<header class="cabecalho">
+  <div class="container cabecalho__interior">
+    <a href="/" class="cabecalho__marca" aria-label={`${nomeMarca} — voltar à página inicial`}>
+      {nomeMarca}
+    </a>
+
+    <nav class="cabecalho__nav" aria-label="Navegação principal">
+      <ul role="list" class="cabecalho__lista">
+        <li><a href="/loja">Loja</a></li>
+        <li><a href="/loja?categoria=novidades">Novidades</a></li>
+        <li><a href="/#sobre">Sobre</a></li>
+      </ul>
+    </nav>
+
+    <div class="cabecalho__accoes">
+      <a href="/carrinho" class="cabecalho__carrinho" aria-label="Carrinho">
+        <span aria-hidden="true">Carrinho</span>
+        <span class="cabecalho__contagem" data-carrinho-contagem>0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--cor-fundo);
+    border-bottom: 1px solid var(--cor-linha);
+  }
+
+  .cabecalho__interior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-4);
+    padding-block: var(--e-4);
+  }
+
+  .cabecalho__marca {
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-lg);
+    letter-spacing: 0.02em;
+  }
+
+  .cabecalho__nav {
+    display: none;
+  }
+
+  .cabecalho__lista {
+    display: flex;
+    gap: var(--e-6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: var(--texto-sm);
+  }
+
+  .cabecalho__accoes {
+    display: flex;
+    align-items: center;
+    gap: var(--e-4);
+  }
+
+  .cabecalho__carrinho {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    font-size: var(--texto-sm);
+    min-height: 44px;
+  }
+
+  .cabecalho__contagem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    font-size: var(--texto-xs);
+    background: var(--cor-tinta);
+    color: var(--cor-fundo);
+    border-radius: 999px;
+  }
+
+  @media (min-width: 768px) {
+    .cabecalho__nav {
+      display: block;
+    }
+  }
+</style>
