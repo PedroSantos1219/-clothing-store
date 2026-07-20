@@ -2,6 +2,41 @@
 
 O que fazer quando algo parte, quando é preciso mudar chaves, ou quando um cliente reporta um problema. Actualizar sempre que se aprender algo novo.
 
+## Dev local sem Docker
+
+O backoffice tem um adapter condicional: se `DATABASE_URL` estiver vazio, arranca em SQLite (ficheiro `apps/backoffice/dev.db`); se estiver definido, usa Postgres. Isto evita ter Docker ou uma instância Postgres a correr localmente.
+
+**Arranque a frio (Windows/macOS/Linux):**
+
+1. Copiar `.env.example` para `.env` e deixar `DATABASE_URL=` (vazio).
+2. Definir `PAYLOAD_SECRET` — `openssl rand -hex 32` gera um bom.
+3. Instalar dependências uma única vez:
+   ```powershell
+   pnpm install
+   ```
+4. Popular a base de dados com 5 produtos exemplo:
+   ```powershell
+   pnpm --filter backoffice seed
+   ```
+   O seed é idempotente — correr duas vezes não duplica registos. Gera placeholders JPEG em `apps/backoffice/scripts/imagens-exemplo/` na primeira execução.
+5. Subir backoffice (`:3000`) e loja (`:4321`) em paralelo:
+   ```powershell
+   pnpm dev
+   ```
+6. Abrir `http://localhost:4321/loja` para ver a grelha e `http://localhost:3000/admin` para o backoffice.
+
+**Reset do estado local:**
+
+```powershell
+rm apps/backoffice/dev.db
+rm -r apps/backoffice/media
+pnpm --filter backoffice seed
+```
+
+**Passar para Postgres:**
+
+Definir `DATABASE_URL` no `.env` — no próximo `pnpm --filter backoffice dev` o Payload passa a usar Postgres. As migrations Postgres vivem em `apps/backoffice/src/migrations`; as SQLite em `src/migrations-sqlite`.
+
 ## Rollback de deploy
 
 **Storefront (Cloudflare Pages):**
