@@ -12,10 +12,9 @@
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* A fotografia do produto atravessa a transição sem cross-fade */
-::view-transition-group(*[name^='produto-']) {
-  animation-duration: 340ms;
-}
+/* A fotografia do produto atravessa a transição sem cross-fade.
+   Não há selector de wildcard por prefixo em View Transitions — os view-transition-name
+   individuais (produto-<id>) chegam para identificar cada grupo. */
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
