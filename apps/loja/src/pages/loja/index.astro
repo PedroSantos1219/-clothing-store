@@ -3,7 +3,8 @@ import Base from '~/layouts/Base.astro';
 import { listarProdutos } from '~lib/payload';
 
 const categoriaAcima = Astro.url.searchParams.get('categoria');
-const produtos = await listarProdutos({ categoria: categoriaAcima ?? undefined });
+const resultado = await listarProdutos({ categoria: categoriaAcima ?? undefined });
+const { ok, produtos } = resultado;
 ---
 
 <Base
@@ -18,39 +19,50 @@ const produtos = await listarProdutos({ categoria: categoriaAcima ?? undefined }
       </p>
     </header>
 
-    {produtos.length === 0 ? (
+    {!ok ? (
+      <p class="listagem__vazio" role="alert">
+        Não conseguimos carregar a loja neste momento. Tenta refrescar.
+      </p>
+    ) : produtos.length === 0 ? (
       <p class="listagem__vazio">
-        Sem peças disponíveis nesta categoria.
+        Sem peças nesta categoria.
         <a href="/loja">Ver tudo</a>.
       </p>
     ) : (
       <ul role="list" class="listagem__grelha">
-        {produtos.map((produto) => (
-          <li>
-            <a href={`/produtos/${produto.slug}`} class="cartao">
-              {produto.imagem_principal && (
-                <img
-                  src={produto.imagem_principal.url}
-                  alt={produto.imagem_principal.alt}
-                  width="600"
-                  height="800"
-                  loading="lazy"
-                  decoding="async"
-                  style={`view-transition-name: produto-${produto.id};`}
-                />
-              )}
-              <div class="cartao__meta">
-                <h2 class="cartao__nome">{produto.nome}</h2>
-                <p class="cartao__preco">
-                  {new Intl.NumberFormat('pt-PT', {
-                    style: 'currency',
-                    currency: 'EUR',
-                  }).format(produto.preco_cent / 100)}
-                </p>
-              </div>
-            </a>
-          </li>
-        ))}
+        {produtos.map((produto) => {
+          const img = produto.imagem_principal;
+          const cardUrl = img?.sizes?.card?.url ?? img?.url;
+          const thumbUrl = img?.sizes?.thumb?.url ?? cardUrl;
+          return (
+            <li>
+              <a href={`/produtos/${produto.slug}`} class="cartao">
+                {img && cardUrl && (
+                  <img
+                    src={cardUrl}
+                    srcset={`${thumbUrl} 400w, ${cardUrl} 800w`}
+                    sizes="(min-width: 900px) 260px, 50vw"
+                    alt={img.alt}
+                    width="600"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    style={`view-transition-name: produto-${produto.id};`}
+                  />
+                )}
+                <div class="cartao__meta">
+                  <h2 class="cartao__nome">{produto.nome}</h2>
+                  <p class="cartao__preco">
+                    {new Intl.NumberFormat('pt-PT', {
+                      style: 'currency',
+                      currency: 'EUR',
+                    }).format(produto.preco_cent / 100)}
+                  </p>
+                </div>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     )}
   </section>
