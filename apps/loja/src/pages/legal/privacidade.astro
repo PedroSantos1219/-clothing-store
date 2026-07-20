@@ -1,7 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
+import { brand } from '../../config/brand';
 
-const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>';
 const dataActual = new Date().toLocaleDateString('pt-PT', {
   year: 'numeric',
   month: 'long',
@@ -22,9 +22,10 @@ const dataActual = new Date().toLocaleDateString('pt-PT', {
     <section>
       <h2>Responsável pelo tratamento</h2>
       <p>
-        O responsável pelo tratamento dos teus dados pessoais é {nomeMarca},
-        NIF &lt;NIF&gt;, com morada em &lt;morada fiscal completa&gt;.
-        Para questões de privacidade contacta <a href="mailto:privacidade@marca.pt">privacidade@marca.pt</a>.
+        O responsável pelo tratamento dos teus dados pessoais é
+        {brand.legal.denominacao || brand.name}, NIF {brand.legal.nif},
+        com morada em {brand.legal.morada}. Para questões de privacidade
+        contacta <a href={`mailto:${brand.emails.privacidade}`}>{brand.emails.privacidade}</a>.
       </p>
     </section>
 
@@ -71,7 +72,7 @@ const dataActual = new Date().toLocaleDateString('pt-PT', {
         <li>Apresentar reclamação à CNPD (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">cnpd.pt</a>).</li>
       </ul>
       <p>
-        Contacta <a href="mailto:privacidade@marca.pt">privacidade@marca.pt</a>.
+        Contacta <a href={`mailto:${brand.emails.privacidade}`}>{brand.emails.privacidade}</a>.
         Respondemos em até 30 dias.
       </p>
     </section>
