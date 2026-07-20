@@ -1,5 +1,0 @@
-# www → apex
-https://www.marca.pt/* https://marca.pt/:splat 301!
-
-# Legado (adicionar quando migrarmos de site antigo)
-# /produto/:id /produtos/:id 301
