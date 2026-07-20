@@ -1,0 +1,272 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs/promises';
+import sharp from 'sharp';
+import { getPayload } from 'payload';
+
+import config from '../payload.config';
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const pastaImagens = path.resolve(dirname, 'imagens-exemplo');
+
+type MedidasCm = {
+  peito?: number;
+  cintura?: number;
+  anca?: number;
+  comprimento?: number;
+  manga?: number;
+};
+
+type ProdutoExemplo = {
+  slug: string;
+  nome: string;
+  categoria: string;
+  preco_cent: number;
+  descricao: string;
+  descricao_composicao: string;
+  descricao_medidas: string;
+  cores: string[];
+  tamanhos: string[];
+  medidas_por_tamanho: Record<string, MedidasCm>;
+  prefixo_imagem: string;
+};
+
+const PRODUTOS: ProdutoExemplo[] = [
+  {
+    slug: 't-shirt-oversized-preta',
+    nome: 'T-shirt oversized preta',
+    categoria: 'T-shirts',
+    preco_cent: 3900,
+    descricao:
+      'Corte largo, ombros descaídos, gola reforçada. Feita para vestir por cima sem apertar.',
+    descricao_composicao: '100% algodão biológico, 240 g/m². Lavar do avesso a 30°C.',
+    descricao_medidas:
+      'S — Peito 54, Comprimento 68. M — Peito 57, Comprimento 70. L — Peito 60, Comprimento 72.',
+    cores: ['Preto', 'Cru'],
+    tamanhos: ['S', 'M', 'L'],
+    medidas_por_tamanho: {
+      S: { peito: 54, comprimento: 68 },
+      M: { peito: 57, comprimento: 70 },
+      L: { peito: 60, comprimento: 72 },
+    },
+    prefixo_imagem: 'tshirt',
+  },
+  {
+    slug: 'camisa-linho-cru',
+    nome: 'Camisa linho cru',
+    categoria: 'Camisas',
+    preco_cent: 6500,
+    descricao:
+      'Linho lavado, colarinho macio, um único bolso ao peito. Amarrota como toda a boa camisa de linho.',
+    descricao_composicao: '100% linho europeu. Lavar a 30°C, secar à sombra.',
+    descricao_medidas:
+      'S — Peito 52, Manga 62, Comprimento 72. M — Peito 55, Manga 64, Comprimento 74. L — Peito 58, Manga 66, Comprimento 76.',
+    cores: ['Cru', 'Azul'],
+    tamanhos: ['S', 'M', 'L'],
+    medidas_por_tamanho: {
+      S: { peito: 52, manga: 62, comprimento: 72 },
+      M: { peito: 55, manga: 64, comprimento: 74 },
+      L: { peito: 58, manga: 66, comprimento: 76 },
+    },
+    prefixo_imagem: 'camisa',
+  },
+  {
+    slug: 'sweatshirt-crop-natural',
+    nome: 'Sweatshirt crop natural',
+    categoria: 'Sweatshirts',
+    preco_cent: 5500,
+    descricao:
+      'Comprimento à cintura, mangas largas, punhos e barra em canelado. Interior escovado.',
+    descricao_composicao: '80% algodão, 20% poliéster reciclado. Lavar a 30°C.',
+    descricao_medidas:
+      'S — Peito 50, Comprimento 46. M — Peito 53, Comprimento 48. L — Peito 56, Comprimento 50.',
+    cores: ['Natural', 'Cinza'],
+    tamanhos: ['S', 'M', 'L'],
+    medidas_por_tamanho: {
+      S: { peito: 50, comprimento: 46 },
+      M: { peito: 53, comprimento: 48 },
+      L: { peito: 56, comprimento: 50 },
+    },
+    prefixo_imagem: 'sweat',
+  },
+  {
+    slug: 'calcas-cargo-cinza',
+    nome: 'Calças cargo cinza',
+    categoria: 'Calças',
+    preco_cent: 8900,
+    descricao:
+      'Sarja pesada, cintura descaída, bolsos laterais amplos. Corte largo mas com boa queda.',
+    descricao_composicao: '98% algodão, 2% elastano. Lavar a 30°C, sem lixívia.',
+    descricao_medidas:
+      'S — Cintura 74, Anca 98, Comprimento 104. M — Cintura 78, Anca 102, Comprimento 106. L — Cintura 82, Anca 106, Comprimento 108.',
+    cores: ['Cinza', 'Verde'],
+    tamanhos: ['S', 'M', 'L'],
+    medidas_por_tamanho: {
+      S: { cintura: 74, anca: 98, comprimento: 104 },
+      M: { cintura: 78, anca: 102, comprimento: 106 },
+      L: { cintura: 82, anca: 106, comprimento: 108 },
+    },
+    prefixo_imagem: 'calcas',
+  },
+  {
+    slug: 'vestido-slip-preto',
+    nome: 'Vestido slip preto',
+    categoria: 'Vestidos',
+    preco_cent: 7500,
+    descricao:
+      'Alças finas ajustáveis, cós enviesado, comprimento midi. Cai como seda deve cair.',
+    descricao_composicao: '100% cupro. Lavar à mão em água fria.',
+    descricao_medidas:
+      'S — Peito 44, Cintura 40, Comprimento 118. M — Peito 46, Cintura 42, Comprimento 120. L — Peito 48, Cintura 44, Comprimento 122.',
+    cores: ['Preto', 'Bordeaux'],
+    tamanhos: ['S', 'M', 'L'],
+    medidas_por_tamanho: {
+      S: { peito: 44, cintura: 40, comprimento: 118 },
+      M: { peito: 46, cintura: 42, comprimento: 120 },
+      L: { peito: 48, cintura: 44, comprimento: 122 },
+    },
+    prefixo_imagem: 'vestido',
+  },
+];
+
+async function garantirImagem(prefixo: string, indice: number): Promise<string> {
+  await fs.mkdir(pastaImagens, { recursive: true });
+  const nome = `${prefixo}-${String(indice).padStart(2, '0')}.jpg`;
+  const destino = path.join(pastaImagens, nome);
+
+  try {
+    await fs.access(destino);
+    return destino;
+  } catch {
+    // continua e gera
+  }
+
+  // Gradiente cinza numerado, 1200x1600, para se distinguir do produto real.
+  const cinzaClaro = 210 - indice * 20;
+  const cinzaEscuro = cinzaClaro - 40;
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgb(${cinzaClaro},${cinzaClaro},${cinzaClaro})"/>
+          <stop offset="100%" stop-color="rgb(${cinzaEscuro},${cinzaEscuro},${cinzaEscuro})"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="1600" fill="url(#g)"/>
+      <text x="600" y="820" font-family="Georgia, serif" font-size="220"
+            fill="rgba(255,255,255,0.6)" text-anchor="middle">${prefixo}</text>
+      <text x="600" y="1000" font-family="Georgia, serif" font-size="140"
+            fill="rgba(255,255,255,0.4)" text-anchor="middle">${indice}</text>
+    </svg>
+  `.trim();
+
+  await sharp(Buffer.from(svg)).jpeg({ quality: 82 }).toFile(destino);
+  return destino;
+}
+
+async function seed(): Promise<void> {
+  const payload = await getPayload({ config });
+
+  for (const p of PRODUTOS) {
+    const existentes = await payload.find({
+      collection: 'produtos',
+      where: { slug: { equals: p.slug } },
+      limit: 1,
+    });
+
+    let produtoId: string | number;
+    if (existentes.docs.length > 0) {
+      produtoId = existentes.docs[0]!.id;
+      payload.logger.info(`Produto ${p.slug} já existe (id=${produtoId}), a saltar criação.`);
+    } else {
+      const criado = await payload.create({
+        collection: 'produtos',
+        data: {
+          nome: p.nome,
+          slug: p.slug,
+          categoria: p.categoria as never,
+          preco_cent: p.preco_cent,
+          descricao: p.descricao,
+          descricao_composicao: p.descricao_composicao,
+          descricao_medidas: p.descricao_medidas,
+          publicado: true,
+        },
+      });
+      produtoId = criado.id;
+      payload.logger.info(`Produto ${p.slug} criado (id=${produtoId}).`);
+    }
+
+    for (const cor of p.cores) {
+      for (const tamanho of p.tamanhos) {
+        const sku = `${p.prefixo_imagem}-${cor.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${tamanho.toLowerCase()}`;
+
+        const jaExiste = await payload.find({
+          collection: 'variantes',
+          where: { sku: { equals: sku } },
+          limit: 1,
+        });
+
+        if (jaExiste.docs.length > 0) {
+          continue;
+        }
+
+        await payload.create({
+          collection: 'variantes',
+          data: {
+            produto: produtoId as never,
+            tamanho: tamanho as never,
+            cor,
+            sku,
+            stock: 8,
+            medidas_cm: p.medidas_por_tamanho[tamanho] ?? {},
+          },
+        });
+      }
+    }
+
+    for (let i = 1; i <= 3; i++) {
+      const alt = `${p.nome}, vista ${i}`;
+
+      const jaExiste = await payload.find({
+        collection: 'imagens',
+        where: {
+          and: [
+            { produto: { equals: produtoId } },
+            { alt: { equals: alt } },
+          ],
+        },
+        limit: 1,
+      });
+
+      if (jaExiste.docs.length > 0) {
+        continue;
+      }
+
+      const caminho = await garantirImagem(p.prefixo_imagem, i);
+      const bytes = await fs.readFile(caminho);
+
+      await payload.create({
+        collection: 'imagens',
+        data: {
+          alt,
+          produto: produtoId as never,
+          ordem: i,
+        },
+        file: {
+          data: bytes,
+          mimetype: 'image/jpeg',
+          name: path.basename(caminho),
+          size: bytes.length,
+        },
+      });
+    }
+  }
+
+  payload.logger.info('Seed concluído.');
+  process.exit(0);
+}
+
+seed().catch((erro) => {
+  console.error('Seed falhou:', erro);
+  process.exit(1);
+});
