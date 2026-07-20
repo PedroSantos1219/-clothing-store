@@ -1,0 +1,129 @@
+---
+import Base from '~/layouts/Base.astro';
+
+const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? '<NOME_DA_MARCA>';
+const dataActual = new Date().toLocaleDateString('pt-PT', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Base
+  title="Política de privacidade"
+  descricao="Como recolhemos, usamos e protegemos os teus dados pessoais."
+>
+  <article class="documento container">
+    <header>
+      <h1>Política de privacidade</h1>
+      <p class="documento__meta">Última actualização: {dataActual}</p>
+    </header>
+
+    <section>
+      <h2>Responsável pelo tratamento</h2>
+      <p>
+        O responsável pelo tratamento dos teus dados pessoais é {nomeMarca},
+        NIF &lt;NIF&gt;, com morada em &lt;morada fiscal completa&gt;.
+        Para questões de privacidade contacta <a href="mailto:privacidade@marca.pt">privacidade@marca.pt</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Que dados recolhemos e para quê</h2>
+      <ul>
+        <li>
+          <strong>Encomendas:</strong> nome, email, morada, telefone, NIF (se pedires factura com NIF).
+          Base legal: execução do contrato de compra (art. 6.º, n.º 1, alínea b RGPD).
+        </li>
+        <li>
+          <strong>Facturação:</strong> os dados fiscais das encomendas são mantidos 10 anos por
+          obrigação legal (Código do IVA e AT).
+        </li>
+        <li>
+          <strong>Newsletter:</strong> só se te subscreveres. Base legal: consentimento
+          (art. 6.º, n.º 1, alínea a RGPD). Podes cancelar a qualquer momento.
+        </li>
+        <li>
+          <strong>Análise anónima:</strong> cookies de análise só disparam se aceitares o banner.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Com quem partilhamos</h2>
+      <ul>
+        <li>Stripe (processamento de pagamento) — Irlanda / EUA (cláusulas contratuais tipo).</li>
+        <li>Moloni (facturação certificada AT) — Portugal.</li>
+        <li>Transportadora (CTT ou equivalente) — Portugal.</li>
+        <li>Cloudflare (infra web) — EUA (cláusulas contratuais tipo).</li>
+      </ul>
+      <p>Não vendemos os teus dados. Nunca. A ninguém.</p>
+    </section>
+
+    <section>
+      <h2>Os teus direitos</h2>
+      <p>Podes, a qualquer momento:</p>
+      <ul>
+        <li>Aceder aos teus dados.</li>
+        <li>Pedir rectificação ou eliminação.</li>
+        <li>Opor-te ao tratamento para marketing.</li>
+        <li>Portabilidade dos dados.</li>
+        <li>Apresentar reclamação à CNPD (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">cnpd.pt</a>).</li>
+      </ul>
+      <p>
+        Contacta <a href="mailto:privacidade@marca.pt">privacidade@marca.pt</a>.
+        Respondemos em até 30 dias.
+      </p>
+    </section>
+
+    <section>
+      <h2>Retenção</h2>
+      <p>
+        Dados de encomendas: 10 anos (obrigação fiscal).
+        Contactos de marketing: até cancelares.
+        Cookies analíticos: 12 meses.
+      </p>
+    </section>
+
+    <section>
+      <h2>Segurança</h2>
+      <p>
+        Ligação sempre por HTTPS. Passwords com hashing forte. Acesso ao backoffice com
+        segundo factor (MFA) obrigatório. Backups diários em armazenamento externo.
+        Segredos e chaves fora do repositório de código.
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .documento {
+    padding-block: var(--e-12);
+    max-width: 42rem;
+  }
+
+  .documento__meta {
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+    margin-top: var(--e-2);
+  }
+
+  .documento section {
+    margin-top: var(--e-8);
+  }
+
+  .documento h2 {
+    margin-bottom: var(--e-3);
+  }
+
+  .documento ul {
+    padding-left: var(--e-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+  }
+
+  .documento p + p {
+    margin-top: var(--e-3);
+  }
+</style>
