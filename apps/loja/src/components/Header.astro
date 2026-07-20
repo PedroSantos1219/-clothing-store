@@ -1,11 +1,11 @@
 ---
-const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+import { brand } from '../config/brand';
 ---
 
 <header class="cabecalho">
   <div class="container cabecalho__interior">
-    <a href="/" class="cabecalho__marca" aria-label={`${nomeMarca} — voltar à página inicial`}>
-      {nomeMarca}
+    <a href="/" class="cabecalho__marca" aria-label={`${brand.name} — voltar à página inicial`}>
+      {brand.name}
     </a>
 
     <nav class="cabecalho__nav" aria-label="Navegação principal">
