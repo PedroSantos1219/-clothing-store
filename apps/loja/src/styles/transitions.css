@@ -1,0 +1,25 @@
+/* View Transitions — a ideia diferencial do Fable 5:
+   a fotografia da peça persiste da grelha à ficha ao carrinho.
+   Cada <img> de produto recebe view-transition-name="produto-<id>" no template. */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* A fotografia do produto atravessa a transição sem cross-fade */
+::view-transition-group(*[name^='produto-']) {
+  animation-duration: 340ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
