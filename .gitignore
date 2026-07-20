@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.astro/
+.next/
+.payload/
+.wrangler/
+
+# Environment — NUNCA commitar
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+!.env.example
+!.env.test.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+lerna-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Testing
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+.lighthouseci/
+
+# Secrets adicionais — defesa em profundidade
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Dumps de BD
+*.sql.bak
+*.dump
+
+# Backups locais
+backup/
+backups/
+*.backup
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Uploads locais (só remoto em prod)
+public/uploads/
+apps/backoffice/media/
+
+# Payload
+apps/backoffice/src/payload-types.ts
