@@ -68,6 +68,23 @@ public/uploads/
 apps/backoffice/media/
 apps/backoffice/imagens/
 
+# Ficheiros públicos gerados em prebuild a partir de public-templates/
+# (contêm domínio real da marca, portanto não devem viver commitados).
+apps/loja/public/_headers
+apps/loja/public/_redirects
+apps/loja/public/robots.txt
+
+# Assets de marca real (logo, favicon, hero) — ficam só no computador de quem
+# personaliza para um cliente. O prebuild copia daqui (ou dos defaults) para
+# a posição final servida em runtime.
+apps/loja/public/brand/*
+!apps/loja/public/brand/.gitkeep
+
+# Ficheiros de assets finais gerados a partir de brand/ + brand-defaults/
+apps/loja/public/favicon.svg
+apps/loja/public/apple-touch-icon.svg
+apps/loja/public/og/default.svg
+
 # Payload
 apps/backoffice/src/payload-types.ts
 apps/backoffice/dev.db
