@@ -37,6 +37,16 @@ export const brand = {
     nif: env.PUBLIC_LEGAL_NIF ?? '<NIF>',
     morada: env.PUBLIC_LEGAL_MORADA ?? '<morada fiscal completa>',
   },
+
+  // Redes sociais — cada campo é opcional. O componente SocialLinks só
+  // renderiza os que tiverem URL válido, portanto uma marca sem TikTok
+  // simplesmente deixa PUBLIC_SOCIAL_TIKTOK vazio.
+  social: {
+    instagram: opt(env.PUBLIC_SOCIAL_INSTAGRAM),
+    tiktok: opt(env.PUBLIC_SOCIAL_TIKTOK),
+    youtube: opt(env.PUBLIC_SOCIAL_YOUTUBE),
+    facebook: opt(env.PUBLIC_SOCIAL_FACEBOOK),
+  },
 } as const;
 
 export type Brand = typeof brand;
