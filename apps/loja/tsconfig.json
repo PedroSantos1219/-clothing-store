@@ -1,0 +1,25 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "target": "ES2022",
+    "types": ["astro/client", "@cloudflare/workers-types", "vitest/globals"],
+    "paths": {
+      "~/*": ["./src/*"],
+      "~lib/*": ["./src/lib/*"],
+      "~components/*": ["./src/components/*"],
+      "~styles/*": ["./src/styles/*"]
+    }
+  },
+  "include": ["src", "tests", "*.config.*"],
+  "exclude": ["dist", "node_modules", ".astro"]
+}
