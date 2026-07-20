@@ -2,13 +2,39 @@ import { z } from 'zod';
 
 const urlBase = import.meta.env.PAYLOAD_PUBLIC_SERVER_URL ?? 'http://localhost:3000';
 
+// Ordem canónica dos tamanhos — usada para ordenar em memória, já que a API
+// do Payload devolveria alfabeticamente (L, M, S) o que confunde o utilizador.
+const ORDEM_TAMANHOS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Único'] as const;
+
 // Payload SQLite/Postgres devolve ids inteiros; normalizar para string simplifica templates.
 const IdSchema = z.union([z.string(), z.number()]).transform(String);
 
+// Aceita apenas URLs http(s) absolutos ou caminhos relativos.
+// Bloqueia javascript:, data:, file: e outros schemes perigosos.
+const UrlImagemSchema = z
+  .string()
+  .regex(/^(https?:\/\/|\/)/, 'URL de imagem inválida');
+
+// Payload devolve `{ url: null, ... }` quando o size ainda não foi gerado; tratamos
+// como ausente e caímos para a `url` principal.
+const SizeSchema = z
+  .object({ url: z.union([UrlImagemSchema, z.null()]).optional() })
+  .transform((v) => (v.url ? { url: v.url } : undefined));
+
+const ImagemSizesSchema = z
+  .object({
+    thumb: SizeSchema.optional(),
+    card: SizeSchema.optional(),
+    ficha: SizeSchema.optional(),
+  })
+  .partial()
+  .optional();
+
 const ImagemSchema = z.object({
   id: IdSchema,
-  url: z.string().min(1),
+  url: UrlImagemSchema,
   alt: z.string(),
+  sizes: ImagemSizesSchema,
 });
 type Imagem = z.infer<typeof ImagemSchema>;
 
@@ -45,15 +71,36 @@ export type ProdutoDetalhe = z.infer<typeof ProdutoDetalheDbSchema> & {
   variantes: z.infer<typeof VarianteSchema>[];
 };
 
+export type ResultadoListagem = {
+  ok: boolean;
+  produtos: ProdutoResumo[];
+};
+
 function urlAbsoluta(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
   return `${urlBase}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
+function absolutizarSizes(sizes: Imagem['sizes']): Imagem['sizes'] {
+  if (!sizes) return undefined;
+  const resultado: Imagem['sizes'] = {};
+  for (const chave of ['thumb', 'card', 'ficha'] as const) {
+    const size = sizes[chave];
+    if (size?.url) {
+      resultado[chave] = { url: urlAbsoluta(size.url) };
+    }
+  }
+  return resultado;
+}
+
 function normalizarImagem(bruto: unknown): Imagem | null {
   const analise = ImagemSchema.safeParse(bruto);
   if (!analise.success) return null;
-  return { ...analise.data, url: urlAbsoluta(analise.data.url) };
+  return {
+    ...analise.data,
+    url: urlAbsoluta(analise.data.url),
+    sizes: absolutizarSizes(analise.data.sizes),
+  };
 }
 
 async function fetchJson(caminho: string): Promise<unknown> {
@@ -88,7 +135,6 @@ async function imagensDoProduto(produtoId: string, limite: number): Promise<Imag
 async function variantesDoProduto(produtoId: string): Promise<z.infer<typeof VarianteSchema>[]> {
   const params = new URLSearchParams({
     'where[produto][equals]': produtoId,
-    sort: 'tamanho',
     limit: '100',
     depth: '0',
   });
@@ -96,13 +142,20 @@ async function variantesDoProduto(produtoId: string): Promise<z.infer<typeof Var
   try {
     const dados = await fetchJson(`/api/variantes?${params}`);
     const lista = z.object({ docs: z.array(VarianteSchema) }).safeParse(dados);
-    return lista.success ? lista.data : [];
+    if (!lista.success) return [];
+    return lista.data.docs.slice().sort((a, b) => {
+      const ia = ORDEM_TAMANHOS.indexOf(a.tamanho as (typeof ORDEM_TAMANHOS)[number]);
+      const ib = ORDEM_TAMANHOS.indexOf(b.tamanho as (typeof ORDEM_TAMANHOS)[number]);
+      const na = ia === -1 ? ORDEM_TAMANHOS.length : ia;
+      const nb = ib === -1 ? ORDEM_TAMANHOS.length : ib;
+      return na - nb;
+    });
   } catch {
     return [];
   }
 }
 
-export async function listarProdutos(filtros?: { categoria?: string }): Promise<ProdutoResumo[]> {
+export async function listarProdutos(filtros?: { categoria?: string }): Promise<ResultadoListagem> {
   const params = new URLSearchParams({
     'where[publicado][equals]': 'true',
     depth: '0',
@@ -119,18 +172,20 @@ export async function listarProdutos(filtros?: { categoria?: string }): Promise<
     dados = await fetchJson(`/api/produtos?${params}`);
   } catch (erro) {
     console.error('Falha a listar produtos:', erro);
-    return [];
+    return { ok: false, produtos: [] };
   }
 
   const lista = z.object({ docs: z.array(ProdutoBaseSchema) }).safeParse(dados);
-  if (!lista.success) return [];
+  if (!lista.success) return { ok: false, produtos: [] };
 
-  return Promise.all(
+  const produtos = await Promise.all(
     lista.data.docs.map(async (produto) => {
       const [primeira] = await imagensDoProduto(produto.id, 1);
       return { ...produto, imagem_principal: primeira ?? null };
     }),
   );
+
+  return { ok: true, produtos };
 }
 
 export async function obterProdutoPorSlug(slug: string): Promise<ProdutoDetalhe | null> {
