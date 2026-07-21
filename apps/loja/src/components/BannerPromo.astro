@@ -1,0 +1,48 @@
+---
+import { obterSiteConfig } from '~lib/payload';
+
+const cfg = await obterSiteConfig();
+const todos = cfg.banners_promocionais ?? [];
+
+// Só mostra os activos, por ordem crescente de prioridade.
+const banners = todos
+  .filter((b) => b.activo && b.texto)
+  .sort((a, b) => (a.prioridade ?? 0) - (b.prioridade ?? 0));
+---
+
+{banners.length > 0 && (
+  <ul role="list" class="banners">
+    {banners.map((b) => (
+      <li class="banners__item">
+        {b.link ? (
+          <a href={b.link}>{b.texto}</a>
+        ) : (
+          <span>{b.texto}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .banners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    list-style: none;
+    padding: 0;
+    margin: var(--e-6) 0;
+  }
+
+  .banners__item {
+    padding: var(--e-3) var(--e-4);
+    background: var(--cor-linha, #f4f4f4);
+    font-size: var(--texto-sm);
+  }
+
+  .banners__item a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
