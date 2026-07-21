@@ -1,24 +1,35 @@
 ---
 import Base from '~/layouts/Base.astro';
+import BannerPromo from '~components/BannerPromo.astro';
+import { brand } from '~/config/brand';
+import { obterSiteConfig } from '~lib/payload';
 
-const nomeMarca = import.meta.env.PUBLIC_SITE_NAME ?? 'Loja';
+const cfg = await obterSiteConfig();
+const hero = cfg.home ?? {};
+
+const heroTitulo = hero.hero_titulo ?? 'Roupa desenhada em Portugal.';
+const heroSubtitulo =
+  hero.hero_subtitulo ??
+  'Medidas honestas, tecidos declarados. Cada peça vem com a sua ficha técnica.';
+const heroCtaTexto = hero.hero_cta_texto ?? 'Ver colecção';
+const heroCtaLink = hero.hero_cta_link ?? '/loja';
 ---
 
 <Base
-  title={`${nomeMarca} — Roupa desenhada em Portugal`}
+  title={`${brand.name} — Roupa desenhada em Portugal`}
   descricao="Peças feitas para durar. Medidas honestas, tecidos declarados, entrega em toda a Europa."
 >
   <section class="hero">
     <div class="container hero__interior">
-      <h1 class="hero__titulo">
-        Roupa desenhada em Portugal.
-      </h1>
-      <p class="hero__lead">
-        Medidas honestas, tecidos declarados. Cada peça vem com a sua ficha técnica.
-      </p>
-      <a href="/loja" class="botao">Ver colecção</a>
+      <h1 class="hero__titulo">{heroTitulo}</h1>
+      <p class="hero__lead">{heroSubtitulo}</p>
+      <a href={heroCtaLink} class="botao">{heroCtaTexto}</a>
     </div>
   </section>
+
+  <div class="container">
+    <BannerPromo />
+  </div>
 
   <section class="destaque container" id="sobre">
     <h2>Menos, melhor.</h2>
