@@ -33,6 +33,7 @@ Variáveis lidas (todas em `.env.example`):
 | Variável | O que preenche |
 |---|---|
 | `PUBLIC_SITE_NAME` | Nome comercial |
+| `PUBLIC_SITE_SLOGAN` | Tagline curta (opcional; se vazio, o site omite) |
 | `PUBLIC_SITE_URL` | URL público completo (canonical, sitemap, JSON-LD) |
 | `PUBLIC_SITE_DOMAIN` | Domínio nu (cookies, CSP, robots.txt) |
 | `PUBLIC_EMAIL_ENCOMENDAS` | Email funcional para encomendas / devoluções |
@@ -40,6 +41,10 @@ Variáveis lidas (todas em `.env.example`):
 | `PUBLIC_LEGAL_DENOMINACAO` | Denominação social |
 | `PUBLIC_LEGAL_NIF` | NIF da empresa |
 | `PUBLIC_LEGAL_MORADA` | Morada fiscal completa |
+| `PUBLIC_SOCIAL_INSTAGRAM` | URL Instagram (opcional) |
+| `PUBLIC_SOCIAL_TIKTOK` | URL TikTok (opcional) |
+| `PUBLIC_SOCIAL_YOUTUBE` | URL YouTube (opcional) |
+| `PUBLIC_SOCIAL_FACEBOOK` | URL Facebook (opcional) |
 
 Ficheiros de Cloudflare Pages (`_headers`, `_redirects`, `robots.txt`)
 não podem ler `.env` em runtime — são gerados no `prebuild` a partir de
