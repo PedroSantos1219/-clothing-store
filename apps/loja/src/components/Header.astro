@@ -1,5 +1,11 @@
 ---
 import { brand } from '../config/brand';
+import { listarCategorias } from '../lib/payload';
+
+// Menu carrega top N categorias publicadas em SSR. Se o backoffice está
+// offline, `listarCategorias` devolve [] e o menu cai só para Loja/Sobre —
+// não parte a página.
+const categorias = (await listarCategorias()).slice(0, 5);
 ---
 
 <header class="cabecalho">
@@ -11,6 +17,11 @@ import { brand } from '../config/brand';
     <nav class="cabecalho__nav" aria-label="Navegação principal">
       <ul role="list" class="cabecalho__lista">
         <li><a href="/loja">Loja</a></li>
+        {categorias.map((cat) => (
+          <li>
+            <a href={`/categoria/${cat.slug}`}>{cat.nome}</a>
+          </li>
+        ))}
         <li><a href="/sobre">Sobre</a></li>
       </ul>
     </nav>
