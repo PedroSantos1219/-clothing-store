@@ -167,6 +167,42 @@ async function garantirImagem(prefixo: string, indice: number): Promise<string> 
   return destino;
 }
 
+// Mapa nome-de-categoria → id do doc em `Categorias`. Preenchido no arranque
+// do seed para depois cada produto referenciar o id em vez da string antiga.
+const CATEGORIAS_BASE = [
+  { nome: 'T-shirts', slug: 't-shirts', ordem: 10 },
+  { nome: 'Camisas', slug: 'camisas', ordem: 20 },
+  { nome: 'Sweatshirts', slug: 'sweatshirts', ordem: 30 },
+  { nome: 'Casacos', slug: 'casacos', ordem: 40 },
+  { nome: 'Calças', slug: 'calcas', ordem: 50 },
+  { nome: 'Saias', slug: 'saias', ordem: 60 },
+  { nome: 'Vestidos', slug: 'vestidos', ordem: 70 },
+  { nome: 'Acessórios', slug: 'acessorios', ordem: 80 },
+] as const;
+
+async function garantirCategorias(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+): Promise<Record<string, string | number>> {
+  const mapa: Record<string, string | number> = {};
+  for (const cat of CATEGORIAS_BASE) {
+    const existentes = await payload.find({
+      collection: 'categorias',
+      where: { slug: { equals: cat.slug } },
+      limit: 1,
+    });
+    if (existentes.docs.length > 0) {
+      mapa[cat.nome] = existentes.docs[0]!.id;
+    } else {
+      const criada = await payload.create({
+        collection: 'categorias',
+        data: { nome: cat.nome, slug: cat.slug, ordem: cat.ordem, publicado: true },
+      });
+      mapa[cat.nome] = criada.id;
+    }
+  }
+  return mapa;
+}
+
 async function seed(): Promise<void> {
   const payload = await getPayload({ config });
 
@@ -178,6 +214,8 @@ async function seed(): Promise<void> {
   } catch (erro) {
     payload.logger.warn(`migrate falhou (pode ser normal em SQLite sem migrations): ${(erro as Error).message}`);
   }
+
+  const categorias = await garantirCategorias(payload);
 
   for (const p of PRODUTOS) {
     const existentes = await payload.find({
@@ -196,7 +234,7 @@ async function seed(): Promise<void> {
         data: {
           nome: p.nome,
           slug: p.slug,
-          categoria: p.categoria,
+          categoria: categorias[p.categoria]! as number,
           preco_cent: p.preco_cent,
           descricao: p.descricao,
           descricao_composicao: p.descricao_composicao,
