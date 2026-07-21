@@ -1,0 +1,51 @@
+---
+import { obterSiteConfig } from '~lib/payload';
+
+const cfg = await obterSiteConfig();
+const aviso = cfg.aviso_topo;
+
+// Não renderiza nada se aviso está desligado ou sem texto — evita barra
+// vazia visível quando marketing esquece de preencher.
+const activo = Boolean(aviso?.activo && aviso?.texto);
+---
+
+{activo && (
+  <div class:list={['aviso-topo', `aviso-topo--${aviso!.cor_fundo ?? 'neutro'}`]} role="region" aria-label="Aviso">
+    {aviso!.link_opcional ? (
+      <a href={aviso!.link_opcional}>{aviso!.texto}</a>
+    ) : (
+      <span>{aviso!.texto}</span>
+    )}
+  </div>
+)}
+
+<style>
+  .aviso-topo {
+    text-align: center;
+    padding: var(--e-2) var(--e-4);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+
+  .aviso-topo a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .aviso-topo--neutro {
+    background: var(--cor-linha, #eee);
+    color: var(--cor-tinta, #111);
+  }
+
+  .aviso-topo--atencao {
+    background: #f4c04c;
+    color: #241a00;
+  }
+
+  .aviso-topo--promo {
+    background: #0f6f47;
+    color: #f4fbf6;
+  }
+</style>
