@@ -246,6 +246,71 @@ export async function obterCategoriaPorSlug(slug: string): Promise<Categoria | n
   }
 }
 
+// SiteConfig — configuração editorial rotativa gerida no admin.
+// Cache de 60s em memória evita N+1 quando várias páginas render em build.
+// Nunca lança: falha graciosa devolve um objecto com defaults vazios para
+// os componentes se comportarem como se as features estivessem desligadas.
+
+const AvisoTopoSchema = z.object({
+  activo: z.boolean().nullable().optional(),
+  texto: z.string().nullable().optional(),
+  cor_fundo: z.enum(['neutro', 'atencao', 'promo']).nullable().optional(),
+  link_opcional: z.string().nullable().optional(),
+});
+
+const BannerPromoSchema = z.object({
+  imagem: z.union([z.number(), z.string(), z.record(z.unknown())]).nullable().optional(),
+  texto: z.string().nullable().optional(),
+  link: z.string().nullable().optional(),
+  activo: z.boolean().nullable().optional(),
+  prioridade: z.number().nullable().optional(),
+});
+
+const EnviosSchema = z.object({
+  portes_gratis_a_partir_cent: z.number().nullable().optional(),
+  prazo_texto: z.string().nullable().optional(),
+  nota_devolucoes: z.string().nullable().optional(),
+});
+
+const HomeSchema = z.object({
+  hero_titulo: z.string().nullable().optional(),
+  hero_subtitulo: z.string().nullable().optional(),
+  hero_cta_texto: z.string().nullable().optional(),
+  hero_cta_link: z.string().nullable().optional(),
+});
+
+const SiteConfigSchema = z.object({
+  aviso_topo: AvisoTopoSchema.optional(),
+  home: HomeSchema.optional(),
+  banners_promocionais: z.array(BannerPromoSchema).optional(),
+  envios: EnviosSchema.optional(),
+});
+
+export type SiteConfig = z.infer<typeof SiteConfigSchema>;
+
+const cacheSiteConfig: { valor: SiteConfig | null; carregado: number } = {
+  valor: null,
+  carregado: 0,
+};
+const CACHE_MS = 60_000;
+
+export async function obterSiteConfig(): Promise<SiteConfig> {
+  const agora = Date.now();
+  if (cacheSiteConfig.valor && agora - cacheSiteConfig.carregado < CACHE_MS) {
+    return cacheSiteConfig.valor;
+  }
+  try {
+    const dados = await fetchJson('/api/globals/site-config?depth=0');
+    const analise = SiteConfigSchema.safeParse(dados);
+    const valor = analise.success ? analise.data : {};
+    cacheSiteConfig.valor = valor;
+    cacheSiteConfig.carregado = agora;
+    return valor;
+  } catch {
+    return {};
+  }
+}
+
 export async function obterProdutoPorSlug(slug: string): Promise<ProdutoDetalhe | null> {
   const params = new URLSearchParams({
     'where[slug][equals]': slug,
