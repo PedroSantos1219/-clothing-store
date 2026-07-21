@@ -15,6 +15,7 @@ import { Clientes } from './src/collections/Clientes';
 import { Devolucoes } from './src/collections/Devolucoes';
 import { WebhookEvents } from './src/collections/WebhookEvents';
 import { Imagens } from './src/collections/Imagens';
+import { SiteConfig } from './src/globals/SiteConfig';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -58,6 +59,7 @@ export default buildConfig({
     Devolucoes,
     WebhookEvents,
   ],
+  globals: [SiteConfig],
   editor: lexicalEditor(),
   sharp,
   secret: process.env.PAYLOAD_SECRET ?? (() => { throw new Error('PAYLOAD_SECRET em falta'); })(),
