@@ -72,9 +72,31 @@ Estes vivem em copy de páginas legais e são intencionais até haver decisão:
 
 | Placeholder | Onde vive | O que colocar |
 |---|---|---|
-| `<X>€ de portes` | `envios.astro` | Preço real de portes |
-| RAL do sector | `termos.astro` | Centro de Arbitragem competente (para moda: CNIACC ou equivalente) |
-| `<Definir: envio de retorno...>` | `devolucoes.astro` | Política de custo de devolução |
+| `<X>€ de portes` | Página `envios` no admin | Preço real de portes |
+| RAL do sector | Página `termos` no admin | Centro de Arbitragem competente (para moda: CNIACC ou equivalente) |
+| `<Definir: envio de retorno...>` | Página `devolucoes` no admin | Política de custo de devolução |
+
+## Conteúdo editorial (gerido no admin, não em código)
+
+Estas peças passaram para o backoffice em `/admin`; o owner/marketing edita
+sem precisar de deploy. O storefront lê via API Payload (com cache curta).
+
+- **Categorias** (`/admin/collections/categorias`) — substitui o `select`
+  antigo em `Produtos`. Nome, slug, ordem, descrição, imagem, publicado,
+  pai. Menu do Header lista as top 5 publicadas por ordem crescente.
+- **Páginas** (`/admin/collections/paginas`) — `sobre`, `privacidade`,
+  `termos`, `cookies`, `devolucoes`, `envios`, `impacto`. Corpo em rich
+  text lexical, renderizado pela rota catch-all `/[slug]`. Só o `owner`
+  pode editar (legais são sensíveis).
+- **Configuração do site** (`/admin/globals/site-config`) — aviso de topo,
+  hero da home, banners promocionais, notas de envios. Marketing edita
+  livremente.
+
+Sanidade após personalizar:
+```powershell
+# grep para confirmar que não sobra nenhum placeholder de marca por engano
+grep -rnE "<NOME_DA_MARCA>|<NIF>|<morada|marca\.pt" apps/ --include="*.astro" --include="*.ts"
+```
 
 Depois de preencheres o `.env.local`:
 ```powershell
@@ -91,7 +113,9 @@ Estas afectam custo e experiência do cliente. Não as tomo por ti.
 - **NIF na factura:** pedir sempre ou só quando o cliente preencher?
 - **Ambiente PT/UE:** só PT ou toda a UE desde o dia 1? Afecta shipping e IOSS.
 - **Multi-idioma:** só PT ou também EN? Se sim, quando?
-- **Categorias reais de produto:** hoje o schema tem placeholder (T-shirts, Camisas, Sweatshirts, ...). Ajustar em `apps/backoffice/src/collections/Produtos.ts`.
+- **Categorias reais de produto:** o seed cria placeholders neutros
+  (T-shirts, Camisas, ...). Renomear ou substituir no admin em
+  `/admin/collections/categorias` — não requer alteração de código.
 - **Paleta de cores:** os `tokens.css` estão em preto/branco/cinza neutro. Marca escolhe.
 - **Tipografia:** hoje serif genérica (Georgia). Escolher tipografia de marca e auto-hospedar em `apps/loja/public/fonts/`.
 
