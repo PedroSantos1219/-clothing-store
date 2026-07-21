@@ -155,7 +155,10 @@ async function variantesDoProduto(produtoId: string): Promise<z.infer<typeof Var
   }
 }
 
-export async function listarProdutos(filtros?: { categoria?: string }): Promise<ResultadoListagem> {
+export async function listarProdutos(filtros?: {
+  categoria?: string;
+  categoriaSlug?: string;
+}): Promise<ResultadoListagem> {
   const params = new URLSearchParams({
     'where[publicado][equals]': 'true',
     depth: '0',
@@ -164,7 +167,14 @@ export async function listarProdutos(filtros?: { categoria?: string }): Promise<
   });
 
   if (filtros?.categoria) {
+    // Filtro directo por id da categoria (aparece nas listagens da home
+    // quando já temos o doc completo em mão).
     params.set('where[categoria][equals]', filtros.categoria);
+  } else if (filtros?.categoriaSlug) {
+    // Filtro por slug — o admin publica com slugs amigáveis e queremos
+    // que a URL /categoria/[slug] funcione sem precisar de resolver o id
+    // no lado da loja.
+    params.set('where[categoria.slug][equals]', filtros.categoriaSlug);
   }
 
   let dados: unknown;
