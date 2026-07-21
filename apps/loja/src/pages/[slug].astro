@@ -1,0 +1,77 @@
+---
+import Base from '~/layouts/Base.astro';
+import { obterPaginaPorSlug } from '~lib/payload';
+import { lexicalParaHtml } from '~lib/lexical';
+
+const { slug } = Astro.params;
+if (!slug) return new Response(null, { status: 404 });
+
+const pagina = await obterPaginaPorSlug(slug);
+if (!pagina) return new Response(null, { status: 404 });
+
+const html = lexicalParaHtml(pagina.corpo);
+---
+
+<Base
+  title={pagina.titulo}
+  descricao={pagina.meta_descricao ?? undefined}
+>
+  <article class="documento container">
+    <header>
+      <h1>{pagina.titulo}</h1>
+      {pagina.actualizado_em && (
+        <p class="documento__meta">
+          Última actualização:
+          {new Date(pagina.actualizado_em).toLocaleDateString('pt-PT', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </p>
+      )}
+    </header>
+
+    <div class="documento__corpo" set:html={html} />
+  </article>
+</Base>
+
+<style>
+  .documento {
+    padding-block: var(--e-12);
+    max-width: 44rem;
+  }
+
+  .documento__meta {
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+    margin-top: var(--e-2);
+  }
+
+  .documento__corpo {
+    margin-top: var(--e-8);
+    line-height: 1.65;
+  }
+
+  .documento__corpo p + p {
+    margin-top: var(--e-3);
+  }
+
+  .documento__corpo h2 {
+    margin-top: var(--e-10);
+    margin-bottom: var(--e-3);
+  }
+
+  .documento__corpo ul,
+  .documento__corpo ol {
+    padding-left: var(--e-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    margin-top: var(--e-3);
+  }
+
+  .documento__corpo a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
