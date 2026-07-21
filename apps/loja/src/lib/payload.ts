@@ -311,6 +311,52 @@ export async function obterSiteConfig(): Promise<SiteConfig> {
   }
 }
 
+// Paginas — conteúdo CMS-managed (Sobre, legais, impacto). O corpo vem
+// como objecto lexical; o Astro passa-o pelo helper `lexicalParaHtml`.
+
+const PaginaSchema = z.object({
+  id: IdSchema,
+  slug: z.string(),
+  titulo: z.string(),
+  meta_descricao: z.string().nullable().optional(),
+  corpo: z.unknown(),
+  actualizado_em: z.string().nullable().optional(),
+});
+export type Pagina = z.infer<typeof PaginaSchema>;
+
+export async function listarPaginasPublicadas(): Promise<Pagina[]> {
+  const params = new URLSearchParams({
+    'where[publicado][equals]': 'true',
+    depth: '0',
+    limit: '100',
+  });
+  try {
+    const dados = await fetchJson(`/api/paginas?${params}`);
+    const lista = z.object({ docs: z.array(PaginaSchema) }).safeParse(dados);
+    if (!lista.success) return [];
+    return lista.data.docs;
+  } catch {
+    return [];
+  }
+}
+
+export async function obterPaginaPorSlug(slug: string): Promise<Pagina | null> {
+  const params = new URLSearchParams({
+    'where[slug][equals]': slug,
+    'where[publicado][equals]': 'true',
+    depth: '0',
+    limit: '1',
+  });
+  try {
+    const dados = await fetchJson(`/api/paginas?${params}`);
+    const lista = z.object({ docs: z.array(PaginaSchema) }).safeParse(dados);
+    if (!lista.success || lista.data.docs.length === 0) return null;
+    return lista.data.docs[0]!;
+  } catch {
+    return null;
+  }
+}
+
 export async function obterProdutoPorSlug(slug: string): Promise<ProdutoDetalhe | null> {
   const params = new URLSearchParams({
     'where[slug][equals]': slug,
