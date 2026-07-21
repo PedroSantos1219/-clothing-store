@@ -11,7 +11,7 @@ export const Produtos: CollectionConfig = {
     useAsTitle: 'nome',
     defaultColumns: ['nome', 'categoria', 'preco_cent', 'publicado', 'stock_total'],
     group: 'Catálogo',
-    listSearchableFields: ['nome', 'slug', 'categoria'],
+    listSearchableFields: ['nome', 'slug'],
   },
   access: {
     // Admin autenticado vê tudo. Público anónimo só vê o que está publicado.
@@ -42,13 +42,15 @@ export const Produtos: CollectionConfig = {
       fields: [
         {
           name: 'categoria',
-          type: 'select',
+          type: 'relationship',
+          relationTo: 'categorias',
           required: true,
-          options: [
-            'T-shirts', 'Camisas', 'Sweatshirts', 'Casacos',
-            'Calças', 'Saias', 'Vestidos', 'Acessórios',
-          ],
-          admin: { width: '50%' },
+          hasMany: false,
+          admin: {
+            width: '50%',
+            description:
+              'Categoria à qual este produto pertence. Cria em Catálogo > Categorias.',
+          },
         },
         {
           name: 'coleccao',
