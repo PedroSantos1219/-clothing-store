@@ -107,3 +107,44 @@ Fica para `/ciclo devops` (headers, CSP, favicon/OG assets) ou `/ciclo checkout`
 - **QA NOTA #5** — cookie banner tapa a barra sticky. Subir a barra ou mostrá-la só após consentimento.
 - **QA NOTA #7** — WCAG 2.5.3 label-content-name-mismatch no link do carrinho (`Header.astro:19-22`).
 - **QA NOTA #8** — re-medir Lighthouse mobile contra `astro build && preview` antes de decidir performance.
+
+## 2026-07-20 — /ciclo devops higiene (iterações 1–3)
+
+- Spec: `docs/specs/2026-07-20-devops-higiene.md`, `-iteracao-2.md`, `-iteracao-3.md`
+- Objectivo: fechar o techdebt registado no fim do /ciclo catalogo (7 items CSO/QA/Crítico) sem escalar para features novas
+- Base: `7c236c6`
+- Executor: 9 commits totais (`b9fa214` A → `e01c338` J)
+
+**Iteração 1 — Blocos A–G:**
+- `b9fa214` A — Adicionar `poweredByHeader: false` + 5 headers de segurança em `apps/backoffice/next.config.mjs` (fecha CSO CORRIGIR #1)
+- `27b4dc4` B — Alargar CSP `img-src` da loja para incluir `https://admin.marca.pt` (fecha CSO CORRIGIR #2)
+- `57f4da6` C — Cookie `carrinho-pendente` com `Secure` (fecha CSO CORRIGIR #3)
+- `4345735` D — Trocar `style-src 'self' 'unsafe-hashes'` por `'self' 'unsafe-inline'` para suportar View Transitions; documentado em comentário no `_headers` (fecha CSO NOTA #1)
+- `268831a` E — Criar `favicon.svg`, `apple-touch-icon.svg`, `og/default.svg` em `apps/loja/public/` (placeholders letra M); adicionar link tags no `Base.astro` (fecha QA CORRIGIR #4). **Techdebt aberto:** substituir por raster real quando o Pedro definir a marca visual
+- `cb3f9a1` F — Baixar `sizes.ficha` para 1200×1600 em `Imagens.ts` para casar com o seed sem depender de upscale do Sharp (fecha QA CORRIGIR #2)
+- `443b2c3` G — Mover `sharp` para `devDependencies` do backoffice (fecha QA CORRIGIR #3)
+
+**Iteração 2 — Bloco H (build da loja):**
+- `6c9a7ac` H — Remover `cssMinify: 'lightningcss'` de `astro.config.mjs` (pacote não declarado em `package.json`); default esbuild fica activo. Build da loja passa em ~2s.
+
+**Iteração 3 — Blocos I+J (build do backoffice):**
+- `7172ec1` I — Remover `@payloadcms/storage-local` do `apps/backoffice/package.json` (pacote não existe no registry npm; nunca importado em `payload.config.ts`; herdado do commit `1ad016c` do bootstrap)
+- `e01c338` J — Adicionar `libsql@^0.4.7` como `dependencies` do backoffice para o Next resolver o import estático do `sqliteAdapter` em `payload.config.ts` durante o `Collecting page data` do build
+- Build do backoffice passa em ~30s, warnings de peer-dependency de `@payloadcms/next` são herdados de base e não bloqueiam
+
+**Definição de pronto verificada:**
+- 9 commits granulares, um por bloco (A–J, sem I ausente porque J foi contíguo)
+- `pnpm --filter loja build` passa (server 1.93s)
+- `pnpm --filter backoffice build` passa (compiled successfully in 9.1s)
+- Zero ficheiros fora do escopo tocados por qualquer agente
+
+**CSO / QA / DevOps:** por lançar em seguida sobre o range `7c236c6..e01c338`.
+
+**Techdebt que fica em aberto (defer explícito para próximos ciclos):**
+- Substituir favicon/apple-touch-icon/og por PNG raster real quando a marca visual estiver escolhida — hoje SVG placeholder
+- Crítico CORRIGIR #1–#4 do ciclo catalogo (UX carrinho, contador Header, guia de tamanhos, `modelo_veste`) — próximo em `/ciclo checkout`
+- QA NOTA #5 (cookie banner tapa barra sticky) e NOTA #7 (WCAG label-content-name-mismatch) — próximo em `/ciclo checkout`
+- Re-medir Lighthouse mobile contra `astro preview` antes de qualquer decisão de performance
+- Warning `@payloadcms/next@3.86.0` a pedir Next `>=15.2.9 <15.3.0` (instalado 15.5.20) — actualizar quando Payload publicar rebuild oficial
+
+**Trabalho paralelo (não deste ciclo):** o Pedro está a preencher placeholders de branding em paralelo (`fec4305` `.env.example`, working tree com `Header.astro`/`Footer.astro`/`Base.astro`/legal + untracked `apps/loja/public/brand/`, `apps/loja/src/config/`, `apps/loja/scripts/`). Fora do escopo deste ciclo; nenhum agente meu tocou nesses ficheiros.
