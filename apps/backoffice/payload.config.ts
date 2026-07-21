@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Admins } from './src/collections/Admins';
+import { Categorias } from './src/collections/Categorias';
 import { Produtos } from './src/collections/Produtos';
 import { Variantes } from './src/collections/Variantes';
 import { Encomendas } from './src/collections/Encomendas';
@@ -48,6 +49,7 @@ export default buildConfig({
   },
   collections: [
     Admins,
+    Categorias,
     Produtos,
     Variantes,
     Imagens,
