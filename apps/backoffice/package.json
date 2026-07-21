@@ -18,6 +18,8 @@
     "migrate:create": "payload migrate:create",
     "migrate:status": "payload migrate:status",
     "seed": "tsx --env-file=.env scripts/seed.ts",
+    "migrar-categorias": "tsx --env-file=.env scripts/migrar-categorias.ts",
+    "seed-paginas": "tsx --env-file=.env scripts/seed-paginas.ts",
     "clean": "rimraf .next dist node_modules"
   },
   "dependencies": {
