@@ -198,6 +198,54 @@ export async function listarProdutos(filtros?: {
   return { ok: true, produtos };
 }
 
+// Categorias publicadas, ordenadas pelo campo `ordem` (menor primeiro).
+// Usadas para o menu dinâmico do Header e para a página /categoria/[slug].
+
+const CategoriaSchema = z.object({
+  id: IdSchema,
+  nome: z.string(),
+  slug: z.string(),
+  ordem: z.number().nullable().optional(),
+  descricao: z.string().nullable().optional(),
+});
+export type Categoria = z.infer<typeof CategoriaSchema>;
+
+export async function listarCategorias(): Promise<Categoria[]> {
+  const params = new URLSearchParams({
+    'where[publicado][equals]': 'true',
+    depth: '0',
+    limit: '100',
+    sort: 'ordem',
+  });
+
+  try {
+    const dados = await fetchJson(`/api/categorias?${params}`);
+    const lista = z.object({ docs: z.array(CategoriaSchema) }).safeParse(dados);
+    if (!lista.success) return [];
+    return lista.data.docs;
+  } catch {
+    return [];
+  }
+}
+
+export async function obterCategoriaPorSlug(slug: string): Promise<Categoria | null> {
+  const params = new URLSearchParams({
+    'where[slug][equals]': slug,
+    'where[publicado][equals]': 'true',
+    depth: '0',
+    limit: '1',
+  });
+
+  try {
+    const dados = await fetchJson(`/api/categorias?${params}`);
+    const lista = z.object({ docs: z.array(CategoriaSchema) }).safeParse(dados);
+    if (!lista.success || lista.data.docs.length === 0) return null;
+    return lista.data.docs[0]!;
+  } catch {
+    return null;
+  }
+}
+
 export async function obterProdutoPorSlug(slug: string): Promise<ProdutoDetalhe | null> {
   const params = new URLSearchParams({
     'where[slug][equals]': slug,
