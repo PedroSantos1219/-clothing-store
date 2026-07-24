@@ -11,7 +11,11 @@ type Semente = {
   slug: string;
   titulo: string;
   meta_descricao: string;
-  paragrafos: string[];
+  // Duas formas de definir o corpo. Ou passamos parágrafos simples (usado
+  // pelo esqueleto dos legais), ou passamos um corpo lexical inteiro
+  // (usado por /cookies para incluir a tabela de cookies conforme CNPD).
+  paragrafos?: string[];
+  corpo?: object;
 };
 
 const PAGINAS: readonly Semente[] = [
@@ -47,9 +51,8 @@ const PAGINAS: readonly Semente[] = [
     titulo: 'Política de cookies',
     meta_descricao:
       'Que cookies usamos, para que servem, quanto tempo duram e como recusar.',
-    paragrafos: [
-      'Tabela com nome, tipo, finalidade e duração de cada cookie. Instruções para desactivar no browser e no banner de consentimento. Esqueleto para o owner refinar no admin.',
-    ],
+    // Página com tabela conforme CNPD — não usa `paragrafos` simples.
+    corpo: corpoCookies(),
   },
   {
     slug: 'devolucoes',
@@ -78,6 +81,80 @@ const PAGINAS: readonly Semente[] = [
   },
 ];
 
+// Nó de texto plano — usado dentro de parágrafos, cabeçalhos, células.
+function no_texto(texto: string) {
+  return {
+    type: 'text',
+    version: 1,
+    format: 0,
+    style: '',
+    mode: 'normal' as const,
+    detail: 0,
+    text: texto,
+  };
+}
+
+function no_paragrafo(texto: string) {
+  return {
+    type: 'paragraph',
+    version: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null as null | 'ltr' | 'rtl',
+    textFormat: 0,
+    textStyle: '',
+    children: [no_texto(texto)],
+  };
+}
+
+function no_heading(nivel: 'h2' | 'h3', texto: string) {
+  return {
+    type: 'heading',
+    tag: nivel,
+    version: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null as null | 'ltr' | 'rtl',
+    children: [no_texto(texto)],
+  };
+}
+
+function no_celula(texto: string, cabecalho = false) {
+  return {
+    type: 'tablecell',
+    version: 1,
+    headerState: cabecalho ? 1 : 0,
+    colSpan: 1,
+    rowSpan: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null as null | 'ltr' | 'rtl',
+    children: [no_paragrafo(texto)],
+  };
+}
+
+function no_linha(celulas: Array<{ texto: string; cabecalho?: boolean }>) {
+  return {
+    type: 'tablerow',
+    version: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null as null | 'ltr' | 'rtl',
+    children: celulas.map((c) => no_celula(c.texto, c.cabecalho ?? false)),
+  };
+}
+
+function no_tabela(linhas: Array<Array<{ texto: string; cabecalho?: boolean }>>) {
+  return {
+    type: 'table',
+    version: 1,
+    format: '' as const,
+    indent: 0,
+    direction: null as null | 'ltr' | 'rtl',
+    children: linhas.map(no_linha),
+  };
+}
+
 // Constrói um objecto lexical mínimo com parágrafos de texto plano.
 // A estrutura segue o que @payloadcms/richtext-lexical espera.
 function corpoLexical(paragrafos: string[]) {
@@ -88,26 +165,56 @@ function corpoLexical(paragrafos: string[]) {
       format: '' as const,
       indent: 0,
       direction: null as null | 'ltr' | 'rtl',
-      children: paragrafos.map((texto) => ({
-        type: 'paragraph',
-        version: 1,
-        format: '' as const,
-        indent: 0,
-        direction: null as null | 'ltr' | 'rtl',
-        textFormat: 0,
-        textStyle: '',
-        children: [
-          {
-            type: 'text',
-            version: 1,
-            format: 0,
-            style: '',
-            mode: 'normal' as const,
-            detail: 0,
-            text: texto,
-          },
-        ],
-      })),
+      children: paragrafos.map(no_paragrafo),
+    },
+  };
+}
+
+// Corpo dedicado da página /cookies — inclui a tabela conforme CNPD
+// (nome, tipo, finalidade, duração) para cada cookie que a loja usa hoje.
+// Actualizar aqui quando activar analytics ou pixel de anúncios.
+function corpoCookies() {
+  return {
+    root: {
+      type: 'root',
+      version: 1,
+      format: '' as const,
+      indent: 0,
+      direction: null as null | 'ltr' | 'rtl',
+      children: [
+        no_paragrafo(
+          'Usamos apenas cookies essenciais ao funcionamento da loja e ao registo do teu consentimento. Não usamos cookies de análise, publicidade ou perfilagem — se o fizermos no futuro, esta página é actualizada e o banner volta a pedir consentimento antes de qualquer registo.',
+        ),
+        no_heading('h2', 'Cookies que utilizamos'),
+        no_tabela([
+          [
+            { texto: 'Nome', cabecalho: true },
+            { texto: 'Tipo', cabecalho: true },
+            { texto: 'Finalidade', cabecalho: true },
+            { texto: 'Duração', cabecalho: true },
+          ],
+          [
+            { texto: 'consentimento' },
+            { texto: 'Essencial' },
+            { texto: 'Guardar a tua escolha no banner de cookies para não voltarmos a perguntar em cada página.' },
+            { texto: '365 dias' },
+          ],
+          [
+            { texto: 'carrinho-pendente' },
+            { texto: 'Essencial' },
+            { texto: 'Preservar os itens que colocaste no carrinho entre visitas antes de finalizares o checkout.' },
+            { texto: '7 dias' },
+          ],
+        ]),
+        no_heading('h2', 'Como controlar'),
+        no_paragrafo(
+          'Podes recusar cookies não essenciais no banner que aparece na primeira visita. Também podes bloquear ou apagar cookies nas definições do teu navegador (Chrome, Firefox, Safari, Edge têm essa opção em Privacidade & Segurança). Se recusares, a loja continua a funcionar — só perdemos o carrinho entre visitas.',
+        ),
+        no_heading('h2', 'Alterações'),
+        no_paragrafo(
+          'Sempre que actualizamos esta tabela (por exemplo, se activarmos análise anónima), a data em baixo muda e o banner volta a aparecer.',
+        ),
+      ],
     },
   };
 }
@@ -131,7 +238,11 @@ async function main() {
         titulo: p.titulo,
         slug: p.slug,
         meta_descricao: p.meta_descricao,
-        corpo: corpoLexical(p.paragrafos),
+        // Cast obrigatório: o Semente.corpo é `object` livre porque cada
+        // página constrói o lexical de forma distinta; o Payload tipa como
+        // rich text estrito. Confiamos que o schema saído dos helpers no_*
+        // corresponde ao que Payload aceita.
+        corpo: (p.corpo ?? corpoLexical(p.paragrafos ?? [])) as never,
         publicado: true,
       },
     });
