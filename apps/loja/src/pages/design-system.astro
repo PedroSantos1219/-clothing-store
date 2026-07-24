@@ -1,0 +1,220 @@
+---
+import Base from '~/layouts/Base.astro';
+
+// Página de referência visual dos tokens de design. Serve dois propósitos:
+//   1. Documentação viva para quem trabalha no storefront — ver os
+//      espaçamentos, tipografia e paleta em tamanho real, no mesmo layout
+//      onde vão ser usados.
+//   2. Demo do template — quando o Pedro (ou um designer) fizer critica
+//      visual, pode apontar directamente aos elementos aqui em vez de
+//      descrever por palavras.
+//
+// A página fica noindex — não é conteúdo para clientes.
+
+const espacamentos = ['e-1', 'e-2', 'e-3', 'e-4', 'e-6', 'e-8', 'e-12', 'e-16'];
+const cores = [
+  { nome: 'cor-fundo', descricao: 'Fundo principal' },
+  { nome: 'cor-tinta', descricao: 'Texto de leitura' },
+  { nome: 'cor-tinta-suave', descricao: 'Texto secundário' },
+  { nome: 'cor-linha', descricao: 'Bordas e divisões' },
+];
+const escala = [
+  { classe: 'texto-xs', descricao: 'Etiquetas, meta' },
+  { classe: 'texto-sm', descricao: 'Nota, secundário' },
+  { classe: 'texto-base', descricao: 'Corpo' },
+  { classe: 'texto-lg', descricao: 'Subtítulos' },
+  { classe: 'texto-xl', descricao: 'Títulos de secção' },
+  { classe: 'texto-2xl', descricao: 'Ecrãs internos' },
+  { classe: 'texto-3xl', descricao: 'Hero, capa' },
+];
+---
+
+<Base title="Design system" descricao="Referência visual dos tokens do storefront." noindex>
+  <article class="documento container">
+    <header>
+      <p class="documento__eyebrow">Referência interna</p>
+      <h1>Design system</h1>
+      <p class="documento__lead">
+        Tokens actuais em uso pelo storefront. Não é conteúdo público — serve
+        para acordar decisões visuais em cima de referência viva.
+      </p>
+    </header>
+
+    <section class="ds-secao">
+      <h2>Paleta</h2>
+      <ul class="ds-paleta">
+        {cores.map((c) => (
+          <li>
+            <div class="ds-paleta__amostra" style={`background: var(--${c.nome});`} />
+            <div class="ds-paleta__meta">
+              <p class="ds-paleta__nome"><code>--{c.nome}</code></p>
+              <p class="ds-paleta__descricao">{c.descricao}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ds-secao">
+      <h2>Espaçamentos</h2>
+      <p class="ds-nota">Escala geométrica em `rem`. Usada em padding, gap, margin.</p>
+      <ul class="ds-espacamentos">
+        {espacamentos.map((e) => (
+          <li>
+            <span class="ds-espacamentos__nome"><code>--{e}</code></span>
+            <span class="ds-espacamentos__barra" style={`width: var(--${e});`} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ds-secao">
+      <h2>Tipografia</h2>
+      <ul class="ds-tipografia">
+        {escala.map((t) => (
+          <li>
+            <span class={`ds-tipografia__amostra ${t.classe}`}>Gargantas do mar</span>
+            <span class="ds-tipografia__meta">
+              <code>--{t.classe}</code> · {t.descricao}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ds-secao">
+      <h2>Botões</h2>
+      <div class="ds-botoes">
+        <a class="botao" href="#">Primário</a>
+        <a class="botao botao--secundario" href="#">Secundário</a>
+      </div>
+    </section>
+
+    <section class="ds-secao">
+      <h2>Motion</h2>
+      <p class="ds-nota">
+        Duas categorias de tempo: <code>--duracao-micro</code> (200 ms) para
+        micro-interacções e hovers, <code>--duracao-drawer</code> (400 ms)
+        para painéis, hero e transições de página. Nunca 300 ms — sinal de
+        indecisão.
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .documento {
+    padding-block: var(--e-12);
+    max-width: 44rem;
+  }
+
+  .documento__eyebrow {
+    font-size: var(--texto-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--cor-tinta-suave);
+  }
+
+  .documento__lead {
+    color: var(--cor-tinta-suave);
+    margin-top: var(--e-3);
+    max-width: 40rem;
+  }
+
+  .ds-secao {
+    margin-top: var(--e-12);
+  }
+
+  .ds-secao h2 {
+    margin-bottom: var(--e-4);
+  }
+
+  .ds-nota {
+    color: var(--cor-tinta-suave);
+    font-size: var(--texto-sm);
+    margin-bottom: var(--e-4);
+  }
+
+  .ds-paleta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: var(--e-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ds-paleta__amostra {
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--cor-linha);
+  }
+
+  .ds-paleta__meta {
+    margin-top: var(--e-2);
+  }
+
+  .ds-paleta__nome code {
+    font-size: var(--texto-xs);
+  }
+
+  .ds-paleta__descricao {
+    font-size: var(--texto-sm);
+    color: var(--cor-tinta-suave);
+  }
+
+  .ds-espacamentos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ds-espacamentos li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+    gap: var(--e-3);
+    padding: var(--e-2) 0;
+    border-bottom: 1px solid var(--cor-linha);
+  }
+
+  .ds-espacamentos__nome code {
+    font-size: var(--texto-xs);
+  }
+
+  .ds-espacamentos__barra {
+    display: block;
+    height: 12px;
+    background: var(--cor-tinta);
+    max-width: 100%;
+  }
+
+  .ds-tipografia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ds-tipografia li {
+    padding: var(--e-3) 0;
+    border-bottom: 1px solid var(--cor-linha);
+  }
+
+  .ds-tipografia__meta {
+    display: block;
+    margin-top: var(--e-1);
+    font-size: var(--texto-xs);
+    color: var(--cor-tinta-suave);
+  }
+
+  .ds-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+  }
+</style>
