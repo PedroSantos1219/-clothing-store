@@ -74,4 +74,36 @@ const html = lexicalParaHtml(pagina.corpo);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+
+  /* Tabelas — usadas pela página /cookies. Scroll horizontal em ecrãs
+     estreitos evita partir o layout com colunas de conteúdo longo. */
+  .documento__corpo :global(.tabela-wrap) {
+    overflow-x: auto;
+    margin-top: var(--e-4);
+    border: 1px solid var(--cor-linha);
+  }
+
+  .documento__corpo :global(.tabela-wrap table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--texto-sm);
+  }
+
+  .documento__corpo :global(.tabela-wrap th),
+  .documento__corpo :global(.tabela-wrap td) {
+    padding: var(--e-3) var(--e-4);
+    border-bottom: 1px solid var(--cor-linha);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .documento__corpo :global(.tabela-wrap th) {
+    font-weight: 600;
+    background: var(--cor-fundo-suave, transparent);
+    border-bottom-width: 2px;
+  }
+
+  .documento__corpo :global(.tabela-wrap tr:last-child td) {
+    border-bottom: none;
+  }
 </style>
