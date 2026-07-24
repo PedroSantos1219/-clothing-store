@@ -148,3 +148,42 @@ Estas verificações são bloqueantes antes de qualquer deploy production:
 ## Histórico de decisões
 
 - **2026-07-17** — Bootstrap. Fable 5 desenhou arquitectura, Opus 4.7 implementou skeleton. Stripe only para MVP, Ifthenpay adiado, Moloni para o primeiro `/ciclo checkout`.
+
+- **2026-07-24** — `/autoplan` sobre o plano *Redesign Great White*. CEO e Eng
+  concordaram em cortar a Fase D (stock reservations com movimentos
+  auditáveis, cron 30 min, endpoint disponibilidade com números). Razões:
+  (1) probabilidade real de concorrência com zero encomendas por dia é ~0;
+  (2) `afterChange` do Payload não é transaccional entre requests
+  concorrentes — modelo exige mutex ao nível de aplicação e SQLite dev não
+  reproduz o comportamento Postgres; (3) 5+ blockers arquitecturais só
+  nesta fase (indexing plan, worker 1 MB compressed, cache em Workers,
+  audit trail integrity). Substituído por decrement simples no futuro
+  `/ciclo checkout` via webhook Stripe. Reintroduzir movimentos auditáveis
+  quando houver >5 encomendas/dia.
+
+- **2026-07-24** — Endpoint `/api/disponibilidade` devolve buckets
+  (`esgotado`/`baixo`/`ok`), nunca números. Razão: números permitem
+  enumeração via scraping para sniping de baixo stock (padrão sneaker-bot).
+  Componente `AvisoStock` só dispara após 5 segundos de permanência na
+  página e só se o bucket for `baixo` — evita empurrão de escassez em
+  utilizadores casuais.
+
+- **2026-07-24** — `EXPERIMENTAL_TableFeature` activado no `lexicalEditor()`
+  do backoffice para suportar a tabela CNPD na página `/cookies`. Feature
+  é experimental na versão `@payloadcms/richtext-lexical@3.86.0` mas os
+  nodes gerados (`table`/`tablerow`/`tablecell`) são estáveis o suficiente
+  para o parser em `apps/loja/src/lib/lexical.ts` os processar com
+  segurança (`colSpan`/`rowSpan` validados como inteiros ≤ 20).
+
+- **2026-07-24** — `/carrinho` e `/sucesso` deixam de dizer "coming soon".
+  `/carrinho` lê o cookie `carrinho-pendente` e redirecciona para email do
+  cliente (`brand.emails.encomendas`); `/sucesso` aceita `?encomenda=` da
+  URL. Motivo: prometer checkout quando ainda não existe é desonesto
+  para quem aterra vindo dum futuro Stripe redirect.
+
+- **2026-07-24** — Cortes de âmbito adicionais deixados no `TODOS.md`:
+  refactor completo do design system Great White (fonts, coral CTA
+  específico), fotografia real, moat vs Ericeira Surf & Skate / Finisterre,
+  data-alvo de deploy, escolha Payload vs Shopify pre-PMF. Todos são
+  *User Challenges* que exigem input do dono da marca — arquitecto não
+  decide sozinho.
