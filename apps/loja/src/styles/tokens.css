@@ -43,9 +43,22 @@
   --container-max: 1280px;
   --gutter: max(1rem, 4vw);
 
-  /* Transições */
-  --transicao-rapida: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transicao-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Superfícies auxiliares — usadas por avisos, badges, chips */
+  --cor-fundo-suave: #f6f4f0;
+  --cor-acento: #b8721c;
+
+  /* Motion. Duas categorias explícitas — evita hesitar entre valores
+     arbitrários. Micro para hovers/inputs/state changes; drawer para
+     painéis, hero, transições de página. Nunca 300ms — sinal de dúvida. */
+  --duracao-micro: 200ms;
+  --duracao-drawer: 400ms;
+  --easing-saida: cubic-bezier(0.4, 0, 1, 1);
+  --easing-entrada: cubic-bezier(0, 0, 0.2, 1);
+  --easing-suave: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Transições (legadas — usar --duracao-* + --easing-* nos novos componentes) */
+  --transicao-rapida: var(--duracao-micro) var(--easing-suave);
+  --transicao-normal: var(--duracao-drawer) var(--easing-suave);
 
   /* Raio — usar com muita moderação em moda */
   --raio-sm: 2px;
@@ -67,6 +80,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --duracao-micro: 1ms;
+    --duracao-drawer: 1ms;
     --transicao-rapida: 1ms;
     --transicao-normal: 1ms;
   }
