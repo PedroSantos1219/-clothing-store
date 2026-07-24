@@ -1,7 +1,10 @@
 import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { sqliteAdapter } from '@payloadcms/db-sqlite';
-import { lexicalEditor } from '@payloadcms/richtext-lexical';
+import {
+  lexicalEditor,
+  EXPERIMENTAL_TableFeature,
+} from '@payloadcms/richtext-lexical';
 import sharp from 'sharp';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +65,17 @@ export default buildConfig({
     WebhookEvents,
   ],
   globals: [SiteConfig],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures,
+      // Tabelas são necessárias para a página /cookies renderizar a lista
+      // de cookies conforme CNPD (nome, tipo, finalidade, duração). O
+      // feature ainda está experimental no Payload 3.86 mas gera nodes
+      // estáveis (table/tablerow/tablecell) — o parser Astro em
+      // apps/loja/src/lib/lexical.ts trata destes tipos.
+      EXPERIMENTAL_TableFeature(),
+    ],
+  }),
   sharp,
   secret: process.env.PAYLOAD_SECRET ?? (() => { throw new Error('PAYLOAD_SECRET em falta'); })(),
   typescript: {
