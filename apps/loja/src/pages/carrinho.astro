@@ -1,13 +1,60 @@
 ---
 import Base from '~/layouts/Base.astro';
+import { brand } from '~/config/brand';
+import { obterSiteConfig } from '~lib/payload';
+
+// O checkout completo (Stripe + gestão de encomenda) vive noutro ciclo. Aqui
+// mostramos o estado real que o backend fornece: se o utilizador clicou
+// "Adicionar ao carrinho" numa ficha, o endpoint /api/carrinho marca o
+// cookie `carrinho-pendente=1`. Lemos esse sinal para mostrar mensagem útil,
+// nunca "coming soon" — que é desonesto para quem sai do checkout stripe
+// aterrar aqui sem contexto.
+const temCarrinho = Astro.request.headers.get('cookie')?.includes('carrinho-pendente=1') ?? false;
+
+const cfg = await obterSiteConfig();
+const notaEnvios = cfg.envios?.prazo_texto;
 ---
 
 <Base title="Carrinho" descricao="Rever a encomenda antes de finalizar." noindex>
   <section class="container carrinho">
-    <h1>Carrinho</h1>
-    <p class="carrinho__aviso">
-      Checkout ainda em preparação — o carrinho funcional chega no próximo ciclo.
-    </p>
+    <header class="carrinho__topo">
+      <p class="carrinho__eyebrow">Encomenda</p>
+      <h1>Carrinho</h1>
+    </header>
+
+    {temCarrinho ? (
+      <div class="carrinho__estado">
+        <p class="carrinho__mensagem">
+          Recebemos a intenção de comprar. O pagamento online ainda não está aberto
+          nesta versão da loja, mas guardamos a peça para ti.
+        </p>
+        <p class="carrinho__mensagem">
+          Fecha a encomenda por email — respondemos em 24 horas úteis com
+          disponibilidade, envio e método de pagamento.
+        </p>
+        <div class="carrinho__accoes">
+          <a
+            class="botao"
+            href={`mailto:${brand.emails.encomendas}?subject=Encomenda%20-%20preciso%20de%20confirmar`}
+          >
+            Continuar por email
+          </a>
+          <a class="botao botao--secundario" href="/loja">Continuar a ver</a>
+        </div>
+        {notaEnvios && (
+          <p class="carrinho__nota">Envios: {notaEnvios}</p>
+        )}
+      </div>
+    ) : (
+      <div class="carrinho__estado">
+        <p class="carrinho__mensagem">
+          Ainda não escolheste nada. Começa pela colecção actual.
+        </p>
+        <div class="carrinho__accoes">
+          <a class="botao" href="/loja">Ver colecção</a>
+        </div>
+      </div>
+    )}
   </section>
 </Base>
 
@@ -15,10 +62,46 @@ import Base from '~/layouts/Base.astro';
   .carrinho {
     padding-block: var(--e-8) var(--e-16);
     min-height: 60vh;
+    max-width: 44rem;
   }
 
-  .carrinho__aviso {
-    margin-top: var(--e-8);
+  .carrinho__topo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    margin-bottom: var(--e-8);
+  }
+
+  .carrinho__eyebrow {
+    font-size: var(--texto-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--cor-tinta-suave);
+  }
+
+  .carrinho__estado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+  }
+
+  .carrinho__mensagem {
+    line-height: 1.6;
+    color: var(--cor-tinta);
+  }
+
+  .carrinho__accoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin-top: var(--e-4);
+  }
+
+  .carrinho__nota {
+    margin-top: var(--e-6);
+    padding-top: var(--e-4);
+    border-top: 1px solid var(--cor-linha);
+    font-size: var(--texto-sm);
     color: var(--cor-tinta-suave);
   }
 </style>
