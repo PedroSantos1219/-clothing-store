@@ -1,0 +1,88 @@
+---
+// Aviso de stock baixo mostrado na ficha de produto quando o backend
+// devolve o bucket `baixo` para o SKU seleccionado. Regra de exibição
+// (recomendada pelo review de Design):
+//   - só aparece se o utilizador ficou > 5 segundos na página (evita
+//     empurrão de escassez em quem só passou),
+//   - só se a resposta do endpoint for `baixo` (não mostramos números,
+//     nem inventamos escassez quando o stock é 3+).
+//
+// O componente é agnóstico ao produto: recebe o SKU via prop `sku` e
+// dispara o fetch cliente-side. O layout inicial fica escondido; JS
+// mostra depois de confirmar `baixo`.
+
+interface Props {
+  sku: string;
+}
+
+const { sku } = Astro.props;
+---
+
+<div class="aviso-stock" hidden data-aviso-stock data-sku={sku}>
+  <span class="aviso-stock__marca" aria-hidden="true">●</span>
+  <span class="aviso-stock__texto">Só resta pouco em stock.</span>
+</div>
+
+<style>
+  .aviso-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    padding: var(--e-2) var(--e-3);
+    background: var(--cor-fundo-suave, rgba(255, 235, 190, 0.5));
+    border: 1px solid var(--cor-linha);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .aviso-stock__marca {
+    color: var(--cor-acento, #b8721c);
+    font-size: 0.9em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .aviso-stock[data-visivel] {
+      animation: aviso-stock-entrada 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @keyframes aviso-stock-entrada {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  // Regra 5 segundos: só disparamos o fetch se o utilizador ainda cá está
+  // 5 segundos depois do primeiro paint. Se sair antes, nada acontece.
+  const ATRASO_MS = 5000;
+  const elemento = document.querySelector<HTMLElement>('[data-aviso-stock]');
+  if (elemento) {
+    const sku = elemento.dataset.sku ?? '';
+    setTimeout(async () => {
+      if (!document.body.contains(elemento)) return;
+      try {
+        const params = new URLSearchParams({ sku });
+        const resposta = await fetch(`/api/disponibilidade?${params}`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!resposta.ok) return;
+        const dados = (await resposta.json()) as { estado?: string };
+        if (dados.estado === 'baixo') {
+          elemento.hidden = false;
+          elemento.setAttribute('data-visivel', '');
+        }
+      } catch {
+        // silencioso — falha significa que o estado fica escondido, que é
+        // o comportamento seguro (não empurrar escassez que pode ser falsa).
+      }
+    }, ATRASO_MS);
+  }
+</script>
