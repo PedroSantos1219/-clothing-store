@@ -17,6 +17,11 @@ type LexicalNode = {
   url?: string;
   text?: string;
   listType?: 'bullet' | 'number';
+  // Atributos de tabela — vêm inteiros do lexical mas escapamos como strings
+  // no HTML para prevenir injecção via colspan/rowspan malformados.
+  colSpan?: number;
+  rowSpan?: number;
+  headerState?: number;
   children?: LexicalNode[];
 };
 
@@ -74,6 +79,28 @@ function nodeParaHtml(node: LexicalNode): string {
       return `<blockquote>${filhos}</blockquote>`;
     case 'linebreak':
       return '<br />';
+    case 'table':
+      // O parser gera markup completo: tabela + wrapper para overflow em
+      // mobile. Sem thead automático — o admin define linhas de cabeçalho
+      // via `headerState` no primeiro tr.
+      return `<div class="tabela-wrap"><table>${filhos}</table></div>`;
+    case 'tablerow':
+      return `<tr>${filhos}</tr>`;
+    case 'tablecell': {
+      // headerState: bitfield lexical (1=cabeçalho de linha, 2=cabeçalho
+      // de coluna). Qualquer bit ligado → <th>; caso contrário <td>.
+      const isHeader = Number(node.headerState ?? 0) > 0;
+      const tag = isHeader ? 'th' : 'td';
+      // Sanitizar colSpan/rowSpan — só permitir inteiros positivos ≤ 20;
+      // qualquer outra coisa (string maliciosa, número absurdo) é ignorada.
+      const attrs: string[] = [];
+      const cs = Number(node.colSpan);
+      if (Number.isInteger(cs) && cs > 1 && cs <= 20) attrs.push(`colspan="${cs}"`);
+      const rs = Number(node.rowSpan);
+      if (Number.isInteger(rs) && rs > 1 && rs <= 20) attrs.push(`rowspan="${rs}"`);
+      const attrStr = attrs.length > 0 ? ` ${attrs.join(' ')}` : '';
+      return `<${tag}${attrStr}>${filhos}</${tag}>`;
+    }
     default:
       // Tipos desconhecidos: renderiza só os filhos, para não perder texto.
       return filhos;
