@@ -149,7 +149,18 @@ Estas verificações são bloqueantes antes de qualquer deploy production:
 
 - **2026-07-17** — Bootstrap. Fable 5 desenhou arquitectura, Opus 4.7 implementou skeleton. Stripe only para MVP, Ifthenpay adiado, Moloni para o primeiro `/ciclo checkout`.
 
-- **2026-07-24** — `/autoplan` sobre o plano *Redesign Great White*. CEO e Eng
+- **2026-07-27** — Rebrand: marca passa de *Great White* para *White Point*.
+  Motivo: nome anterior carregava conotação de predador (tubarão-branco /
+  Jaws) que colidia com a missão de conservação marinha. Impacto no código:
+  zero — o nome real vive só em `.env.local` via `PUBLIC_SITE_NAME` /
+  `PUBLIC_SITE_DOMAIN`, o repo tracked só tem fallbacks `<NOME_DA_MARCA>` /
+  `marca.pt` em `apps/loja/src/config/brand.ts`. Sweep aplicado a
+  `TODOS.md` + este ficheiro; `docs/AUDITORIA-2026-07-21.md` mantido
+  intacto por ser documento histórico.
+
+- **2026-07-24** — `/autoplan` sobre o plano *Redesign Great White* (a marca
+  foi rebatizada para *White Point* a 2026-07-27; o plano continua na alçada
+  do arquitecto, só o naming muda). CEO e Eng
   concordaram em cortar a Fase D (stock reservations com movimentos
   auditáveis, cron 30 min, endpoint disponibilidade com números). Razões:
   (1) probabilidade real de concorrência com zero encomendas por dia é ~0;
@@ -182,7 +193,7 @@ Estas verificações são bloqueantes antes de qualquer deploy production:
   para quem aterra vindo dum futuro Stripe redirect.
 
 - **2026-07-24** — Cortes de âmbito adicionais deixados no `TODOS.md`:
-  refactor completo do design system Great White (fonts, coral CTA
+  refactor completo do design system White Point (fonts, coral CTA
   específico), fotografia real, moat vs Ericeira Surf & Skate / Finisterre,
   data-alvo de deploy, escolha Payload vs Shopify pre-PMF. Todos são
   *User Challenges* que exigem input do dono da marca — arquitecto não

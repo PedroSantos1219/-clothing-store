@@ -1,8 +1,10 @@
 # TODOS — decisões e trabalho pendente
 
 Ficheiro alimentado pelo `/autoplan` de 2026-07-24 sobre o plano
-*Redesign Great White*. Cada linha resume um item que sai da alçada do
-arquitecto (Claude) e precisa do dono da marca (Pedro) para avançar.
+*Redesign White Point* (marca rebatizada 2026-07-27; o plano original foi
+escrito quando ainda era "Great White"). Cada linha resume um item que sai
+da alçada do arquitecto (Claude) e precisa do dono da marca (Pedro) para
+avançar.
 
 ## User Challenges do Plan Review
 
@@ -10,12 +12,12 @@ Estes vieram do gate final do `/autoplan` — dois modelos concordaram que
 mereciam pausa antes de investir código nas fases seguintes.
 
 - [ ] **Definir moat vs concorrência.** Escrever uma frase clara: *o que
-      Great White faz que Ericeira Surf & Skate ou Finisterre não fazem?*
+      White Point faz que Ericeira Surf & Skate ou Finisterre não fazem?*
       Sem esta resposta, redesign é pintura de superfície. Impacto: sem
       resposta, não vale a pena a Fase B (redesign completo dos ecrãs)
       porque cada touchpoint continua a ler "outra boutique portuguesa".
 - [ ] **Data-alvo de deploy.** Nomear uma data dura antes de arrancar
-      Fase A (design system Great White) ou Fase B (redesign visual).
+      Fase A (design system White Point) ou Fase B (redesign visual).
       Sem data, cenário de 6 meses = 110 commits perfeitos e zero peças
       vendidas.
 - [ ] **Fotografia real.** Um fim-de-semana com 2-3 peças reais num
@@ -34,7 +36,7 @@ mereciam pausa antes de investir código nas fases seguintes.
 ## Backlog priorizado (o que fazer quando o Pedro decidir os User Challenges)
 
 ### P1 — Necessário antes de deploy público
-- [ ] **Design system Great White real.** Paleta oceânica definitiva (hex),
+- [ ] **Design system White Point real.** Paleta oceânica definitiva (hex),
       fonts (recomendação de Design: Editorial New ou PP Neue Machina +
       Inter, evitar Fraunces/Anton), coral CTA (`#E85D3C` passa AA em
       `#0A2540` e `#F4F1EA`). Aplicar em `apps/loja/public/brand/` como
