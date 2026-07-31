@@ -89,3 +89,4 @@ apps/loja/public/og/default.svg
 apps/backoffice/src/payload-types.ts
 apps/backoffice/dev.db
 apps/backoffice/dev.db-*
+.gstack/
