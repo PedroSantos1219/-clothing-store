@@ -64,7 +64,6 @@ const numeroEncomenda = Astro.url.searchParams.get('encomenda');
     display: flex;
     flex-direction: column;
     gap: var(--e-2);
-    margin-bottom: var(--e-10);
   }
 
   .sucesso__eyebrow {
@@ -84,6 +83,10 @@ const numeroEncomenda = Astro.url.searchParams.get('encomenda');
     display: flex;
     flex-direction: column;
     gap: var(--e-8);
+    /* margin-top em vez de margin-bottom no topo evita margin-collapse
+       do h1 nativo que estava a colar o primeiro h2 ao heading.
+       Usar --e-12 (não --e-10 que não existe no token scale). */
+    margin-top: var(--e-12);
   }
 
   .sucesso__bloco h2 {
@@ -92,7 +95,7 @@ const numeroEncomenda = Astro.url.searchParams.get('encomenda');
   }
 
   .sucesso__bloco ol {
-    padding-left: var(--e-5);
+    padding-left: var(--e-6);
     display: flex;
     flex-direction: column;
     gap: var(--e-2);
