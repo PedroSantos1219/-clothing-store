@@ -40,14 +40,29 @@
     document.cookie = `${nome}=${valor}; Expires=${expira}; Path=/; SameSite=Lax${seguro}`;
   }
 
+  function ajustarPaddingBody(banner) {
+    // Reserva no fundo do body o espaço exacto da altura do banner + 8px de
+    // folga; assim o footer e o último conteúdo nunca ficam por baixo. Como
+    // o banner é position:fixed, não empurra layout — sem esta medida, em
+    // páginas curtas o rodapé desaparece atrás do banner.
+    const altura = banner.offsetHeight;
+    document.body.style.paddingBottom = altura > 0 ? `${altura + 8}px` : '';
+  }
+
   function mostrar() {
     const banner = document.getElementById('cookie-banner');
-    if (banner) banner.hidden = false;
+    if (!banner) return;
+    banner.hidden = false;
+    // offsetHeight só é fiável depois do próximo frame — banner acabou de
+    // sair de hidden e o browser ainda não recalculou layout.
+    requestAnimationFrame(() => ajustarPaddingBody(banner));
   }
 
   function esconder() {
     const banner = document.getElementById('cookie-banner');
-    if (banner) banner.hidden = true;
+    if (!banner) return;
+    banner.hidden = true;
+    document.body.style.paddingBottom = '';
   }
 
   function activarAnaliticas() {
